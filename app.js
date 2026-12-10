@@ -468,6 +468,11 @@
     patternList: document.getElementById("pattern-list"),
 
     // Top Actions
+    appShell: document.querySelector(".app-shell"),
+    mobActiveBadge: document.getElementById("mob-active-badge"),
+    mobBtnCaption: document.getElementById("mob-btn-caption"),
+    mobBtnPrint: document.getElementById("mob-btn-print"),
+    mobBtnDownload: document.getElementById("mob-btn-download"),
     btnToggleUiTheme: document.getElementById("btn-toggle-ui-theme"),
     btnDownloadPng: document.getElementById("btn-download-png"),
     btnDownloadJpg: document.getElementById("btn-download-jpg"),
@@ -689,6 +694,7 @@
 
     const activeCount = state.jobs.filter((j) => j.active).length;
     el.activeCountPill.textContent = String(activeCount);
+    if (el.mobActiveBadge) el.mobActiveBadge.textContent = String(activeCount);
 
     if (state.mode === "single") {
       const spot =
@@ -1768,11 +1774,29 @@
       showToast("รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว");
     });
 
-    // Top Exports
+    // Top & Mobile Exports
     el.btnDownloadPng.addEventListener("click", () => exportImage("image/png", "png"));
     el.btnDownloadJpg.addEventListener("click", () => exportImage("image/jpeg", "jpg"));
     el.btnPrintA4.addEventListener("click", printA4);
     el.btnCopyCaption.addEventListener("click", copyFacebookCaption);
+
+    if (el.mobBtnDownload) el.mobBtnDownload.addEventListener("click", () => exportImage("image/png", "png"));
+    if (el.mobBtnPrint) el.mobBtnPrint.addEventListener("click", printA4);
+    if (el.mobBtnCaption) el.mobBtnCaption.addEventListener("click", copyFacebookCaption);
+
+    // Mobile View Switcher (Editor <-> Preview)
+    document.querySelectorAll("[data-mobile-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const showPreview = btn.dataset.mobileView === "preview";
+        if (el.appShell) {
+          el.appShell.classList.toggle("mobile-show-preview", showPreview);
+        }
+        document.querySelectorAll("[data-mobile-view]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mobileView === btn.dataset.mobileView);
+        });
+        if (showPreview) scheduleRender();
+      });
+    });
 
     // Edit Modal
     el.editForm.addEventListener("submit", saveEditModal);
