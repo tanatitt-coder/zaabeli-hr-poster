@@ -69,6 +69,63 @@
       "โรงงานสมุทรปราการ",
       "ทุกสาขา",
     ],
+    patterns: [
+      {
+        id: "pat-ben-store",
+        category: "benefits",
+        title: "สวัสดิการหน้าร้าน (9 ข้อมาตรฐาน)",
+        body: [
+          "ค่าอาหารพนักงาน",
+          "Service Charge",
+          "เบี้ยขยัน",
+          "มาทำงานวันนักขัตฤกษ์ ได้ 2แรง",
+          "เงินช่วยเหลืองานฌาปนกิจ",
+          "ประกันสังคม",
+          "กองทุนสำรองเลี้ยงชีพ",
+          "แจกของขวัญปีใหม่",
+          "โบนัส/ปรับประจำปีตามผลประกอบการ",
+        ].join("\n"),
+      },
+      {
+        id: "pat-ben-hq",
+        category: "benefits",
+        title: "สวัสดิการสำนักงานใหญ่ (Back Office)",
+        body: [
+          "ประกันสังคม",
+          "กองทุนสำรองเลี้ยงชีพ",
+          "ค่ารักษาพยาบาลและประกันอุบัติเหตุ",
+          "โบนัสตามผลประกอบการ",
+          "ปรับเงินเดือนประจำปี",
+          "แจกของขวัญปีใหม่",
+          "งานเลี้ยงสัมมนาประจำปี",
+          "สวัสดิการอื่นๆ",
+        ].join("\n"),
+      },
+      {
+        id: "pat-req-store",
+        category: "reqs",
+        title: "คุณสมบัติมาตรฐาน (พนักงานหน้าร้าน)",
+        body: [
+          "อายุ 18 - 45 ปี บุคลิกภาพดี ยิ้มแย้ม รักงานบริการ",
+          "ไม่จำเป็นต้องมีประสบการณ์ มีพี่เลี้ยงสอนงานให้",
+          "สามารถทำงานเป็นกะและวันหยุดเสาร์-อาทิตย์ได้",
+          "ขยัน อดทน และทำงานร่วมกับทีมได้",
+        ].join("\n"),
+      },
+      {
+        id: "pat-reply-line",
+        category: "reply",
+        title: "ข้อความตอบรับผู้สมัคร (LINE / Facebook)",
+        body: [
+          "สวัสดีครับ/ค่ะ ฝ่ายบุคคล แซ่บอีลี่ ยินดีต้อนรับครับ",
+          "สนใจสมัครงาน รบกวนแจ้งข้อมูลเบื้องต้นได้เลยครับ:",
+          "1. ชื่อ-นามสกุล / ชื่อเล่น",
+          "2. อายุ และเบอร์โทรติดต่อกลับ",
+          "3. ตำแหน่งและสาขาที่สนใจ",
+          "4. ประสบการณ์ทำงานที่ผ่านมา (ถ้ามี)",
+        ].join("\n"),
+      },
+    ],
     jobs: [
       // --- หน้าร้าน แซ่บอีลี่ (เปิดรับจริง ณ 10 ธ.ค. 2569) ---
       {
@@ -398,6 +455,18 @@
     fileImportJson: document.getElementById("file-import-json"),
     btnResetDemo: document.getElementById("btn-reset-demo"),
 
+    // Patterns / Notes
+    patternForm: document.getElementById("pattern-form"),
+    patternFormHeading: document.getElementById("pattern-form-heading"),
+    patEditId: document.getElementById("pat-edit-id"),
+    patTitle: document.getElementById("pat-title"),
+    patCat: document.getElementById("pat-cat"),
+    patBody: document.getElementById("pat-body"),
+    btnPatCancel: document.getElementById("btn-pat-cancel"),
+    btnPatSubmit: document.getElementById("btn-pat-submit"),
+    patternSearch: document.getElementById("pattern-search"),
+    patternList: document.getElementById("pattern-list"),
+
     // Top Actions
     btnToggleUiTheme: document.getElementById("btn-toggle-ui-theme"),
     btnDownloadPng: document.getElementById("btn-download-png"),
@@ -442,6 +511,7 @@
           content: { ...DEFAULT_STATE.content, ...(parsed.content || {}) },
           branches: Array.isArray(parsed.branches) ? parsed.branches : deepClone(DEFAULT_STATE.branches),
           jobs: Array.isArray(parsed.jobs) ? parsed.jobs : deepClone(DEFAULT_STATE.jobs),
+          patterns: Array.isArray(parsed.patterns) ? parsed.patterns : deepClone(DEFAULT_STATE.patterns),
         };
       }
 
@@ -682,6 +752,7 @@
     renderBranchDatalist();
     renderSpotlightDropdown();
     renderJobList();
+    renderPatternList();
   }
 
   function renderBranchDatalist() {
@@ -784,6 +855,128 @@
         `;
       })
       .join("");
+  }
+
+  /* ---------- Reusable Patterns / Notes Library ---------- */
+  const PATTERN_CAT_LABELS = {
+    benefits: "สวัสดิการ",
+    duties: "หน้าที่หลัก",
+    reqs: "คุณสมบัติ",
+    reply: "ข้อความ / อื่นๆ",
+  };
+
+  function renderPatternList() {
+    if (!el.patternList) return;
+    const q = (el.patternSearch ? el.patternSearch.value : "").trim().toLowerCase();
+    const list = (state.patterns || []).filter((p) => {
+      if (!q) return true;
+      return (p.title || "").toLowerCase().includes(q) || (p.body || "").toLowerCase().includes(q);
+    });
+
+    if (list.length === 0) {
+      el.patternList.innerHTML = `<div class="empty-list">ยังไม่มีโน้ตหรือแพทเทิร์นที่ค้นหา</div>`;
+      return;
+    }
+
+    el.patternList.innerHTML = list
+      .map((p) => {
+        const catLabel = PATTERN_CAT_LABELS[p.category] || "ข้อความ / อื่นๆ";
+        const canApplyBenefits = p.category === "benefits";
+        const canApplySpotlight = p.category === "duties" || p.category === "reqs";
+        return `
+          <div class="pattern-card" data-id="${escapeHtml(p.id)}">
+            <div class="pattern-card-top">
+              <div class="pattern-title-wrap">
+                <span class="pattern-title">${escapeHtml(p.title)}</span>
+                <span class="badge-type">${escapeHtml(catLabel)}</span>
+              </div>
+              <div class="pattern-actions-right">
+                <button class="icon-btn" data-pat-action="edit" type="button" title="แก้ไขแพทเทิร์น">แก้</button>
+                <button class="icon-btn danger" data-pat-action="delete" type="button" title="ลบแพทเทิร์น">ลบ</button>
+              </div>
+            </div>
+            <pre class="pattern-body">${escapeHtml(p.body)}</pre>
+            <div class="pattern-actions">
+              <div class="pattern-actions-left">
+                <button class="btn btn-secondary btn-sm" data-pat-action="copy" type="button">คัดลอก</button>
+                ${
+                  canApplyBenefits
+                    ? `<button class="btn btn-primary btn-sm" data-pat-action="apply-benefits" type="button">ใส่สวัสดิการบนภาพ</button>`
+                    : ""
+                }
+                ${
+                  canApplySpotlight
+                    ? `<button class="btn btn-ghost btn-sm" data-pat-action="apply-job" type="button">ใส่ตำแหน่งที่เลือกอยู่</button>`
+                    : ""
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function resetPatternForm() {
+    el.patEditId.value = "";
+    el.patTitle.value = "";
+    el.patBody.value = "";
+    el.patternFormHeading.textContent = "เพิ่มโน้ต / แพทเทิร์นที่ใช้บ่อย";
+    el.btnPatSubmit.textContent = "บันทึกแพทเทิร์น";
+    el.btnPatCancel.classList.add("hidden");
+  }
+
+  function savePatternForm(e) {
+    e.preventDefault();
+    const title = el.patTitle.value.trim();
+    const body = el.patBody.value.trim();
+    const category = el.patCat.value;
+    if (!title || !body) return;
+
+    if (!Array.isArray(state.patterns)) state.patterns = [];
+    const editId = el.patEditId.value;
+
+    if (editId) {
+      const target = state.patterns.find((p) => p.id === editId);
+      if (target) {
+        target.title = title;
+        target.category = category;
+        target.body = body;
+      }
+      showToast(`อัปเดตแพทเทิร์น "${title}" เรียบร้อยแล้ว`);
+    } else {
+      state.patterns.unshift({
+        id: "pat-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        title,
+        category,
+        body,
+      });
+      showToast(`บันทึกแพทเทิร์น "${title}" เรียบร้อยแล้ว`);
+    }
+
+    resetPatternForm();
+    saveState();
+    renderPatternList();
+  }
+
+  async function copyPlainText(text, successMsg) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error("Fallback");
+      }
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    showToast(successMsg);
   }
 
   /* ---------- Job Actions ---------- */
@@ -1484,6 +1677,66 @@
       await syncAssetsFromState();
       showToast("กลับไปใช้ภาพหน้าร้าน แซ่บอีลี่ เริ่มต้นแล้ว");
     });
+
+    // Patterns / Notes events
+    if (el.patternForm) {
+      el.patternForm.addEventListener("submit", savePatternForm);
+      el.btnPatCancel.addEventListener("click", resetPatternForm);
+      el.patternSearch.addEventListener("input", renderPatternList);
+      el.patternList.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-pat-action]");
+        if (!btn) return;
+        const card = btn.closest(".pattern-card");
+        if (!card) return;
+        const id = card.dataset.id;
+        const idx = (state.patterns || []).findIndex((p) => p.id === id);
+        if (idx === -1) return;
+        const pat = state.patterns[idx];
+        const action = btn.dataset.patAction;
+
+        if (action === "copy") {
+          copyPlainText(pat.body, `คัดลอก "${pat.title}" เรียบร้อยแล้ว`);
+        } else if (action === "apply-benefits") {
+          state.content.benefitsText = pat.body;
+          state.content.showBenefits = true;
+          saveState();
+          syncFormInputs();
+          scheduleRender();
+          showToast(`นำสวัสดิการ "${pat.title}" ขึ้นบนโปสเตอร์แล้ว`);
+        } else if (action === "apply-job") {
+          const targetJob =
+            state.mode === "single"
+              ? state.jobs.find((j) => j.id === state.spotlightJobId)
+              : state.jobs.find((j) => j.active) || state.jobs[0];
+          if (!targetJob) {
+            showToast("กรุณาเลือกตำแหน่งงานก่อน");
+            return;
+          }
+          if (pat.category === "duties") {
+            targetJob.duties = pat.body;
+          } else {
+            targetJob.requirements = pat.body;
+          }
+          saveState();
+          scheduleRender();
+          showToast(`นำ "${pat.title}" ใส่ในตำแหน่ง "${targetJob.title}" แล้ว`);
+        } else if (action === "edit") {
+          el.patEditId.value = pat.id;
+          el.patTitle.value = pat.title;
+          el.patCat.value = pat.category || "reply";
+          el.patBody.value = pat.body;
+          el.patternFormHeading.textContent = "แก้ไขแพทเทิร์น";
+          el.btnPatSubmit.textContent = "บันทึกการแก้ไข";
+          el.btnPatCancel.classList.remove("hidden");
+          el.patTitle.focus();
+        } else if (action === "delete") {
+          state.patterns.splice(idx, 1);
+          saveState();
+          renderPatternList();
+          showToast(`ลบแพทเทิร์น "${pat.title}" แล้ว`);
+        }
+      });
+    }
 
     // Branches list
     el.inpBranches.addEventListener("input", () => {

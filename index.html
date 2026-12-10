@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261210d" />
+  <link rel="stylesheet" href="styles.css?v=20261210e" />
 </head>
 <body>
   <!-- Print-only full-page A4 container -->
@@ -77,16 +77,19 @@
       <aside class="editor-pane">
         <nav class="editor-tabs" role="tablist">
           <button class="tab-btn active" data-tab="jobs" role="tab" aria-selected="true" type="button">
-            ตำแหน่งงาน <span id="active-count-pill" class="count-pill">0</span>
+            ตำแหน่ง <span id="active-count-pill" class="count-pill">0</span>
           </button>
           <button class="tab-btn" data-tab="content" role="tab" aria-selected="false" type="button">
-            หัวข้อ & สวัสดิการ
+            หัวข้อ
           </button>
           <button class="tab-btn" data-tab="brand" role="tab" aria-selected="false" type="button">
-            ธีม & โลโก้
+            ธีม
+          </button>
+          <button class="tab-btn" data-tab="notes" role="tab" aria-selected="false" type="button">
+            โน้ต
           </button>
           <button class="tab-btn" data-tab="backup" role="tab" aria-selected="false" type="button">
-            สำรอง / แชร์
+            สำรอง
           </button>
         </nav>
 
@@ -359,7 +362,49 @@
           </div>
         </section>
 
-        <!-- TAB 4: BACKUP & TEAM SHARING -->
+        <!-- TAB 4: NOTES & REUSABLE PATTERNS -->
+        <section id="tab-notes" class="tab-panel">
+          <div class="card">
+            <div class="card-header-mini">
+              <span id="pattern-form-heading">เพิ่มโน้ต / แพทเทิร์นที่ใช้บ่อย</span>
+              <span class="hint-text">เก็บไว้กดคัดลอกหรือสลับใส่โปสเตอร์ได้ในคลิกเดียว</span>
+            </div>
+            <form id="pattern-form" class="form-stack">
+              <input id="pat-edit-id" type="hidden" />
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="pat-title">ชื่อแพทเทิร์น <span class="req">*</span></label>
+                  <input id="pat-title" class="input input-sm" type="text" placeholder="เช่น สวัสดิการหน้าร้าน, คุณสมบัติครัว" required />
+                </div>
+                <div>
+                  <label class="field-label" for="pat-cat">หมวดหมู่</label>
+                  <select id="pat-cat" class="input input-sm">
+                    <option value="benefits">สวัสดิการ (กดใส่ภาพได้ทันที)</option>
+                    <option value="duties">หน้าที่หลัก</option>
+                    <option value="reqs">คุณสมบัติ</option>
+                    <option value="reply">ข้อความตอบผู้สมัคร / อื่นๆ</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="pat-body">ข้อความแพทเทิร์น <span class="req">*</span></label>
+                <textarea id="pat-body" class="input textarea" rows="4" placeholder="พิมพ์ข้อความที่ใช้บ่อย แยกข้อด้วยการขึ้นบรรทัดใหม่..." required></textarea>
+              </div>
+              <div class="quick-add-footer">
+                <button id="btn-pat-cancel" class="btn btn-ghost btn-sm hidden" type="button">ยกเลิกแก้ไข</button>
+                <button id="btn-pat-submit" class="btn btn-secondary btn-sm" type="submit">บันทึกแพทเทิร์น</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="library-toolbar">
+            <input id="pattern-search" class="input input-sm" type="search" placeholder="ค้นหาโน้ตหรือแพทเทิร์น..." />
+          </div>
+
+          <div id="pattern-list" class="pattern-list" aria-live="polite"></div>
+        </section>
+
+        <!-- TAB 5: BACKUP & TEAM SHARING -->
         <section id="tab-backup" class="tab-panel">
           <div class="card">
             <h3 class="section-title">นำเข้าตำแหน่งจากรายงาน CSV (HR Center)</h3>
@@ -507,8 +552,8 @@
   <!-- Notice / Toast -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="official-assets.js?v=20261210d"></script>
-  <script src="poster-engine.js?v=20261210d"></script>
-  <script src="app.js?v=20261210d"></script>
+  <script src="official-assets.js?v=20261210e"></script>
+  <script src="poster-engine.js?v=20261210e"></script>
+  <script src="app.js?v=20261210e"></script>
 </body>
 </html>
