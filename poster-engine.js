@@ -767,11 +767,13 @@
     const benefitsList = (state.content.benefitsText || "")
       .split("\n")
       .map((s) => s.trim())
-      .filter(Boolean)
-      .slice(0, 6);
+      .filter(Boolean);
     const showBenefits = Boolean(state.content.showBenefits) && benefitsList.length > 0;
+    const benCols = benefitsList.length <= 3 ? Math.max(1, benefitsList.length) : benefitsList.length <= 6 ? 3 : 4;
+    const benRows = Math.ceil(benefitsList.length / benCols);
+    const benRowStep = benRows <= 2 ? (isSquare ? 32 : 36) : benRows === 3 ? (isSquare ? 26 : 30) : (isSquare ? 22 : 25);
     const benefitsH = showBenefits
-      ? Math.round((benefitsList.length <= 3 ? (isSquare ? 82 : 90) : (isSquare ? 106 : 122)) * U)
+      ? Math.min(Math.round(H * 0.24), Math.round((52 + benRows * benRowStep) * U))
       : 0;
 
     const sectionGap = Math.round((isSquare ? 16 : 22) * U);
@@ -1906,30 +1908,33 @@
     ctx.restore();
   }
 
-  /* ---------- Benefits Strip ---------- */
+  /* ---------- Benefits Strip (Unlimited dynamic rows) ---------- */
   function drawBenefitsStrip(ctx, x, y, w, h, U, benefits, tokens) {
     const r = Math.round(8 * U);
     fillRoundRect(ctx, x, y, w, h, r, tokens.benefitsBg);
     strokeRoundRect(ctx, x, y, w, h, r, tokens.benefitsBorder, 1.5 * U);
 
-    const padX = 22 * U;
-    const padY = 12 * U;
+    const padX = 20 * U;
+    const padY = 10 * U;
     const titleY = y + padY + 12 * U;
 
     ctx.save();
-    ctx.font = `700 ${Math.round(19 * U)}px ${FONT_DISPLAY}`;
+    ctx.font = `700 ${Math.round(18 * U)}px ${FONT_DISPLAY}`;
     ctx.fillStyle = tokens.benefitsTitle;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillText("สวัสดิการพนักงาน", x + padX, titleY);
     ctx.restore();
 
-    const cols = benefits.length <= 3 ? benefits.length : 3;
+    const cols = benefits.length <= 3 ? Math.max(1, benefits.length) : benefits.length <= 6 ? 3 : 4;
     const rows = Math.ceil(benefits.length / cols);
-    const gridTop = titleY + 20 * U;
-    const gridH = y + h - padY - gridTop;
+    const gridTop = titleY + 18 * U;
+    const gridH = Math.max(24 * U, y + h - padY - gridTop);
     const rowH = gridH / rows;
     const colW = (w - padX * 2) / cols;
+
+    const iconS = Math.round(Math.min(19 * U, rowH * 0.62));
+    const fontS = Math.round(Math.min(cols >= 4 ? 16 * U : 18 * U, rowH * 0.6));
 
     for (let i = 0; i < benefits.length; i++) {
       const col = i % cols;
@@ -1939,9 +1944,9 @@
 
       drawCheckCircleIcon(
         ctx,
-        bx + 10 * U,
+        bx + iconS * 0.5,
         by,
-        19 * U,
+        iconS,
         tokens.id === "zaab-charcoal" ? BRAND.blue900 : BRAND.blue700,
         "#FFFFFF"
       );
@@ -1949,11 +1954,11 @@
       drawFittedSingleLine(
         ctx,
         benefits[i],
-        bx + 26 * U,
+        bx + iconS + 7 * U,
         by,
-        colW - 34 * U,
-        Math.round(18 * U),
-        Math.round(14 * U),
+        colW - iconS - 14 * U,
+        fontS,
+        Math.round(11 * U),
         600,
         FONT_BODY,
         tokens.benefitsText,
@@ -2136,13 +2141,35 @@
     const benefitsList = (state.content.benefitsText || "")
       .split("\n")
       .map((s) => s.trim())
-      .filter(Boolean)
-      .slice(0, 8);
+      .filter(Boolean);
     const showBenefits = Boolean(state.content.showBenefits) && benefitsList.length > 0;
-    const benefitsCols = benefitsList.length <= 3 ? benefitsList.length : benefitsList.length <= 6 ? 3 : 4;
+    const benefitsCols =
+      benefitsList.length <= 3
+        ? Math.max(1, benefitsList.length)
+        : benefitsList.length <= 6
+        ? 3
+        : benefitsList.length <= 16
+        ? 4
+        : 5;
     const benefitsRows = Math.ceil(benefitsList.length / Math.max(1, benefitsCols));
+    const idealRowH =
+      benefitsRows === 1
+        ? isSquare
+          ? 60
+          : 68
+        : benefitsRows === 2
+        ? isSquare
+          ? 48
+          : 54
+        : benefitsRows === 3
+        ? isSquare
+          ? 40
+          : 46
+        : isSquare
+        ? 32
+        : 38;
     const benefitsCardH = showBenefits
-      ? Math.round((benefitsRows === 1 ? (isSquare ? 78 : 88) : isSquare ? 116 : 134) * U)
+      ? Math.min(Math.round(H * 0.25), Math.round((benefitsRows * idealRowH + 26) * U))
       : 0;
     const benefitsTabH = showBenefits ? Math.round(28 * U) : 0;
 
@@ -2629,13 +2656,14 @@
     ctx.fillText("สวัสดิการ", x + tabW / 2, tabY + tabH / 2);
     ctx.restore();
 
-    const padX = Math.round(24 * U);
-    const padY = Math.round(14 * U);
+    const padX = Math.round(20 * U);
+    const padY = Math.round(12 * U);
     const rows = Math.ceil(benefits.length / Math.max(1, cols));
     const colW = (w - padX * 2) / Math.max(1, cols);
-    const rowH = (h - padY * 2) / Math.max(1, rows);
-    const iconS = Math.round((rows === 1 ? 34 : 30) * U);
-    const fontS = Math.round((cols >= 4 ? 16 : 18) * U);
+    const rowH = Math.max(22 * U, (h - padY * 2) / Math.max(1, rows));
+    const iconS = Math.round(Math.min((rows === 1 ? 34 : 28) * U, rowH * 0.62));
+    const fontS = Math.round(Math.min((cols >= 5 ? 14 : cols >= 4 ? 15.5 : 18) * U, rowH * 0.42));
+    const allowTwoLines = rowH >= 42 * U;
 
     for (let i = 0; i < benefits.length; i++) {
       const col = i % cols;
@@ -2645,18 +2673,37 @@
 
       drawBenefitIcon(ctx, i, bx + iconS * 0.5, by, iconS, CRIMSON);
 
-      ctx.save();
-      ctx.font = `600 ${fontS}px ${FONT_BODY}`;
-      const lines = wrapText(ctx, benefits[i], colW - iconS - 18 * U, 2);
-      ctx.fillStyle = INK;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      const lh = fontS * 1.24;
-      const startY = lines.length === 1 ? by : by - lh * 0.5;
-      lines.forEach((ln, lIdx) => {
-        ctx.fillText(ln, bx + iconS + 10 * U, startY + lIdx * lh);
-      });
-      ctx.restore();
+      const textX = bx + iconS + 8 * U;
+      const textMaxW = Math.max(40 * U, colW - iconS - 14 * U);
+
+      if (allowTwoLines) {
+        ctx.save();
+        ctx.font = `600 ${fontS}px ${FONT_BODY}`;
+        const lines = wrapText(ctx, benefits[i], textMaxW, 2);
+        ctx.fillStyle = INK;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        const lh = fontS * 1.24;
+        const startY = lines.length === 1 ? by : by - lh * 0.5;
+        lines.forEach((ln, lIdx) => {
+          ctx.fillText(ln, textX, startY + lIdx * lh);
+        });
+        ctx.restore();
+      } else {
+        drawFittedSingleLine(
+          ctx,
+          benefits[i],
+          textX,
+          by,
+          textMaxW,
+          Math.max(Math.round(12 * U), fontS),
+          Math.round(10 * U),
+          600,
+          FONT_BODY,
+          INK,
+          "left"
+        );
+      }
     }
   }
 
