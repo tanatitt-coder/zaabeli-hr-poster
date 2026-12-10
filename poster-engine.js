@@ -636,16 +636,17 @@
     const showHeroPhoto = state.brand.showHero !== false && Boolean(assets.heroImg);
 
     if (tokens.headerStyle === "zaab-red") {
-      // Flat urban-chic ZAAB ELI Red header (deepened slightly to ensure >=7:1 white contrast)
-      const baseLeft = mixColor(tokens.primary, BRAND.red900, 0.35);
+      // Derive rich dark shade dynamically from user's chosen primary color so swapping Blue/Red blends seamlessly
+      const deepPrimary = mixColor(tokens.primary, "#000000", 0.36);
+      const baseLeft = mixColor(tokens.primary, "#000000", 0.16);
       const grad = ctx.createLinearGradient(0, 0, W, headerH);
       grad.addColorStop(0, baseLeft);
-      grad.addColorStop(1, BRAND.red900);
+      grad.addColorStop(1, deepPrimary);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, headerH);
 
       if (showHeroPhoto) {
-        // Editorial split fade: storefront photo shines cleanly on right, solid brand red on left for razor-sharp text
+        // Editorial split fade using derived primary shade (never clashes if user swaps primary to blue)
         ctx.save();
         ctx.beginPath();
         ctx.rect(0, 0, W, headerH);
@@ -654,9 +655,9 @@
 
         const fadeGrad = ctx.createLinearGradient(W * 0.34, 0, W, 0);
         fadeGrad.addColorStop(0, baseLeft);
-        fadeGrad.addColorStop(0.28, rgba(BRAND.red900, 0.92));
-        fadeGrad.addColorStop(0.6, rgba(BRAND.red900, 0.42));
-        fadeGrad.addColorStop(1, rgba(BRAND.red900, 0.22));
+        fadeGrad.addColorStop(0.28, rgba(tokens.primary, 0.9));
+        fadeGrad.addColorStop(0.62, rgba(tokens.primary, 0.42));
+        fadeGrad.addColorStop(1, rgba(tokens.primary, 0.2));
         ctx.fillStyle = fadeGrad;
         ctx.fillRect(0, 0, W, headerH);
         ctx.restore();
@@ -751,24 +752,28 @@
     }
 
     // Top Identity Row (Logo Box on Left, Full Thai Date on Right)
-    const topRowY = Math.round((tokens.headerStyle === "zaab-blue" ? 30 : 26) * U);
-    const logoBoxH = Math.round((isSquare ? 52 : 58) * U);
+    const topRowY = Math.round((tokens.headerStyle === "zaab-blue" ? 28 : 24) * U);
+    const logoBoxH = Math.round((isSquare ? 58 : 66) * U);
     let leftCursorX = padX;
 
     if (assets.logoImg) {
-      const maxLogoW = Math.round(186 * U);
-      const ratio = Math.min(maxLogoW / assets.logoImg.naturalWidth, (logoBoxH - 12 * U) / assets.logoImg.naturalHeight);
+      const maxLogoW = Math.round(215 * U);
+      const maxLogoH = logoBoxH - 10 * U;
+      const ratio = Math.min(maxLogoW / assets.logoImg.naturalWidth, maxLogoH / assets.logoImg.naturalHeight);
       const lw = assets.logoImg.naturalWidth * ratio;
       const lh = assets.logoImg.naturalHeight * ratio;
 
-      // Per ID Book: white flat box (radius-none) on dark backgrounds
+      // Per ID Book: crisp flat white box (radius-none) on dark backgrounds
       if (state.brand.logoPill && tokens.headerStyle !== "zaab-blue") {
-        const pillPadX = 14 * U;
-        const pillPadY = 7 * U;
+        const pillPadX = 12 * U;
+        const pillPadY = 6 * U;
+        const boxW = lw + pillPadX * 2;
+        const boxH = lh + pillPadY * 2;
+        const boxY = topRowY + (logoBoxH - boxH) / 2;
         ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(leftCursorX, topRowY, lw + pillPadX * 2, lh + pillPadY * 2);
-        ctx.drawImage(assets.logoImg, leftCursorX + pillPadX, topRowY + pillPadY, lw, lh);
-        leftCursorX += lw + pillPadX * 2 + 16 * U;
+        ctx.fillRect(leftCursorX, boxY, boxW, boxH);
+        ctx.drawImage(assets.logoImg, leftCursorX + pillPadX, boxY + pillPadY, lw, lh);
+        leftCursorX += boxW + 16 * U;
       } else {
         ctx.drawImage(assets.logoImg, leftCursorX, topRowY + (logoBoxH - lh) / 2, lw, lh);
         leftCursorX += lw + 16 * U;
@@ -902,7 +907,7 @@
     ctx.restore();
   }
 
-  /* ---------- Multi-Job Board (Auto-Scaling Grid) ---------- */
+  /* ---------- Multi-Job Board (Auto-Adapting: 1 = Spotlight, 2 = Rich Dual, 3+ = Auto Grid) ---------- */
   function drawMultiJobBoard(ctx, x, y, w, h, U, jobs, tokens, formatId) {
     const count = jobs.length;
 
@@ -921,6 +926,23 @@
       return;
     }
 
+    // Smart Auto-Spotlight: when only 1 position is selected, fill canvas with Hero Spotlight layout!
+    if (count === 1) {
+      drawSingleSpotlight(ctx, x, y, w, h, U, jobs[0], tokens);
+      return;
+    }
+
+    // Smart Rich Dual Layout: when 2 positions are selected on taller formats, use rich feature cards
+    if (count === 2 && h >= 520 * U) {
+      const gapY = Math.round(22 * U);
+      const cardH = Math.min(Math.round(420 * U), Math.floor((h - gapY) / 2));
+      const totalH = cardH * 2 + gapY;
+      const startY = y + Math.max(0, Math.floor((h - totalH) / 2));
+      drawRichDualCard(ctx, x, startY, w, cardH, U, jobs[0], tokens);
+      drawRichDualCard(ctx, x, startY + cardH + gapY, w, cardH, U, jobs[1], tokens);
+      return;
+    }
+
     const useTwoCols =
       (formatId === "fb11" && count >= 4) ||
       (formatId !== "fb11" && formatId !== "story" && count >= 5) ||
@@ -929,9 +951,9 @@
     const cols = useTwoCols ? 2 : 1;
     const rows = Math.ceil(count / cols);
     const gapX = Math.round(16 * U);
-    const gapY = Math.round((rows >= 6 ? 11 : rows >= 4 ? 14 : 16) * U);
+    const gapY = Math.round((rows >= 6 ? 11 : rows >= 4 ? 14 : 18) * U);
 
-    const maxCardH = Math.round((cols === 1 ? 168 : 190) * U);
+    const maxCardH = Math.round((cols === 1 ? (count === 3 ? 215 : 178) : 190) * U);
     const computedCardH = Math.floor((h - gapY * (rows - 1)) / rows);
     const cardH = Math.min(maxCardH, computedCardH);
 
@@ -953,6 +975,147 @@
       } else {
         drawGridJobCard(ctx, cardX, cardY, cardW, cardH, U, job, tokens);
       }
+    }
+  }
+
+  // Rich Feature Card for 2-Position Posters (prevents empty whitespace on A4 / 4:5 / Story)
+  function drawRichDualCard(ctx, x, y, w, h, U, job, tokens) {
+    drawCardShell(ctx, x, y, w, h, U, job.urgent, tokens);
+
+    const padL = 32 * U;
+    const padR = 26 * U;
+    const padT = 22 * U;
+    const padB = 20 * U;
+    const innerX = x + padL;
+    const innerW = w - padL - padR;
+    let curY = y + padT;
+
+    // Row 1: Badges + Quota
+    let bx = innerX;
+    const bFont = Math.round(17 * U);
+    if (job.urgent) {
+      const b = drawPill(ctx, "รับด่วน", bx, curY, bFont, 13 * U, 5 * U, tokens.urgentBg, tokens.urgentText, null, 700);
+      bx += b.width + 8 * U;
+    }
+    if ((job.type || "").trim()) {
+      const b = drawPill(ctx, job.type.trim(), bx, curY, bFont, 12 * U, 5 * U, tokens.typeBg, tokens.typeText, null, 600);
+      bx += b.width + 8 * U;
+    }
+    if ((job.quota || "").trim()) {
+      drawPill(ctx, `รับ ${job.quota.trim()}`, bx, curY, bFont, 12 * U, 5 * U, tokens.salaryBg, tokens.salaryText, null, 700);
+    }
+
+    // Salary Pill pinned top-right
+    const hasSalary = Boolean((job.salary || "").trim());
+    let salW = 0;
+    if (hasSalary) {
+      const salFont = Math.round(23 * U);
+      ctx.save();
+      ctx.font = `700 ${salFont}px ${FONT_BODY}`;
+      salW = Math.min(innerW * 0.42, Math.max(190 * U, ctx.measureText(job.salary.trim()).width + 32 * U));
+      ctx.restore();
+      const salH = Math.round(46 * U);
+      const salX = innerX + innerW - salW;
+      fillRoundRect(ctx, salX, curY, salW, salH, 4 * U, tokens.salaryBg);
+      drawFittedSingleLine(
+        ctx,
+        job.salary.trim(),
+        salX + salW / 2,
+        curY + salH / 2 + 1 * U,
+        salW - 18 * U,
+        salFont,
+        Math.round(15 * U),
+        700,
+        FONT_BODY,
+        tokens.salaryText,
+        "center"
+      );
+    }
+
+    curY += 44 * U;
+
+    // Row 2: Large Job Title
+    const titleSize = Math.round(36 * U);
+    drawFittedSingleLine(
+      ctx,
+      job.title || "ไม่ระบุตำแหน่ง",
+      innerX,
+      curY + titleSize * 0.45,
+      hasSalary ? innerW - salW - 18 * U : innerW,
+      titleSize,
+      Math.round(22 * U),
+      700,
+      FONT_DISPLAY,
+      tokens.titleText,
+      "left"
+    );
+    curY += titleSize + 14 * U;
+
+    // Row 3: Branch line
+    if ((job.branch || "").trim()) {
+      const iconS = Math.round(21 * U);
+      drawPinIcon(ctx, innerX + iconS * 0.4, curY + 12 * U, iconS, BRAND.red500);
+      drawFittedSingleLine(
+        ctx,
+        `สาขา: ${job.branch.trim()}`,
+        innerX + iconS + 8 * U,
+        curY + 12 * U,
+        innerW - iconS - 10 * U,
+        Math.round(21 * U),
+        Math.round(15 * U),
+        600,
+        FONT_BODY,
+        tokens.metaText,
+        "left"
+      );
+      curY += 34 * U;
+    }
+
+    // Row 4: Key details / requirements bullets filling remaining card cleanly
+    const maxBottom = y + h - padB;
+    const reqItems = (job.requirements || "")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (reqItems.length > 0 && maxBottom - curY > 36 * U) {
+      ctx.save();
+      ctx.strokeStyle = tokens.cardBorder;
+      ctx.lineWidth = 1.2 * U;
+      ctx.beginPath();
+      ctx.moveTo(innerX, curY);
+      ctx.lineTo(innerX + innerW, curY);
+      ctx.stroke();
+      ctx.restore();
+      curY += 14 * U;
+
+      const reqFont = Math.round(18 * U);
+      const lineH = Math.round(reqFont * 1.48);
+      ctx.save();
+      ctx.font = `500 ${reqFont}px ${FONT_BODY}`;
+      ctx.fillStyle = tokens.titleText;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+
+      for (let i = 0; i < reqItems.length; i++) {
+        if (curY + lineH > maxBottom) break;
+        const lines = wrapText(ctx, reqItems[i], innerW - 26 * U, 2);
+        drawCheckCircleIcon(
+          ctx,
+          innerX + 9 * U,
+          curY + reqFont * 0.58,
+          17 * U,
+          tokens.id === "zaab-charcoal" ? BRAND.blue900 : BRAND.blue100,
+          tokens.id === "zaab-charcoal" ? BRAND.blue100 : BRAND.blue900
+        );
+        lines.forEach((ln, lIdx) => {
+          if (curY + lIdx * lineH + reqFont <= maxBottom) {
+            ctx.fillText(ln, innerX + 24 * U, curY + lIdx * lineH);
+          }
+        });
+        curY += lines.length * lineH + 6 * U;
+      }
+      ctx.restore();
     }
   }
 
@@ -1512,9 +1675,9 @@
     ctx.restore();
     curY += 36 * U;
 
-    const maxBottom = y + h - 22 * U;
+    const maxBottom = y + h - 26 * U;
     const availReqH = maxBottom - curY;
-    const reqFontSize = Math.round((availReqH < 180 * U ? 20 : 22) * U);
+    const reqFontSize = Math.round((availReqH < 180 * U ? 20 : availReqH > 320 * U ? 25 : 22) * U);
     const lineH = Math.round(reqFontSize * 1.5); // Generous Thai line-height per DESIGN.md
 
     ctx.save();
@@ -1525,22 +1688,22 @@
 
     for (let i = 0; i < displayReqs.length; i++) {
       if (curY + lineH > maxBottom) break;
-      const lines = wrapText(ctx, displayReqs[i], innerW - 34 * U, 2);
+      const lines = wrapText(ctx, displayReqs[i], innerW - 36 * U, 4);
       drawCheckCircleIcon(
         ctx,
         innerX + 11 * U,
         curY + reqFontSize * 0.62,
-        21 * U,
+        22 * U,
         tokens.id === "zaab-charcoal" ? BRAND.blue900 : BRAND.blue100,
         tokens.id === "zaab-charcoal" ? BRAND.blue100 : BRAND.blue900
       );
 
       lines.forEach((line, lIdx) => {
         if (curY + lIdx * lineH + reqFontSize <= maxBottom) {
-          ctx.fillText(line, innerX + 32 * U, curY + lIdx * lineH);
+          ctx.fillText(line, innerX + 34 * U, curY + lIdx * lineH);
         }
       });
-      curY += lines.length * lineH + 10 * U;
+      curY += lines.length * lineH + 14 * U;
     }
     ctx.restore();
   }
