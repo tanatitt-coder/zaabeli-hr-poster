@@ -67,10 +67,10 @@
   --radius-md: 8px;
   --radius-pill: 999px;
 
-  /* Typography: Modern Formal Corporate Thai */
-  --font-display: "Anuphan", "IBM Plex Sans Thai", "Sukhumvit Set", sans-serif;
-  --font-body: "IBM Plex Sans Thai", "Anuphan", "Sukhumvit Set", sans-serif;
-  --font-en: "Montserrat", "IBM Plex Sans Thai", sans-serif;
+  /* Typography: Prompt (Modern Bold Geometric Thai) */
+  --font-display: "Prompt", "Sukhumvit Set", sans-serif;
+  --font-body: "Prompt", "Sukhumvit Set", sans-serif;
+  --font-en: "Prompt", "Montserrat", sans-serif;
 }
 
 [data-theme="dark"] {
