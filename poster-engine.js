@@ -246,6 +246,194 @@
     ctx.restore();
   }
 
+  function drawCalendarIcon(ctx, cx, cy, size, color) {
+    ctx.save();
+    const s = size * 0.42;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(2, size * 0.085);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    roundRectPath(ctx, cx - s, cy - s * 0.78, s * 2, s * 1.78, s * 0.25);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - s, cy - s * 0.22);
+    ctx.lineTo(cx + s, cy - s * 0.22);
+    ctx.moveTo(cx - s * 0.48, cy - s * 1.05);
+    ctx.lineTo(cx - s * 0.48, cy - s * 0.56);
+    ctx.moveTo(cx + s * 0.48, cy - s * 1.05);
+    ctx.lineTo(cx + s * 0.48, cy - s * 0.56);
+    ctx.stroke();
+    ctx.fillStyle = color;
+    const dotR = Math.max(1.5, size * 0.065);
+    [-0.45, 0, 0.45].forEach((dx) => {
+      [0.18, 0.58].forEach((dy) => {
+        ctx.beginPath();
+        ctx.arc(cx + s * dx, cy + s * dy, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    });
+    ctx.restore();
+  }
+
+  function drawBriefcaseIcon(ctx, cx, cy, size, color) {
+    ctx.save();
+    const w = size * 0.84;
+    const h = size * 0.62;
+    const x = cx - w / 2;
+    const y = cy - h / 2 + size * 0.08;
+    ctx.fillStyle = color;
+    roundRectPath(ctx, x, y, w, h, size * 0.12);
+    ctx.fill();
+    // Handle
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(2, size * 0.09);
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.22, y);
+    ctx.lineTo(cx - w * 0.22, y - size * 0.16);
+    ctx.quadraticCurveTo(cx, y - size * 0.24, cx + w * 0.22, y - size * 0.16);
+    ctx.lineTo(cx + w * 0.22, y);
+    ctx.stroke();
+    // Clasp line
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(cx - w * 0.12, y + h * 0.42, w * 0.24, Math.max(2, size * 0.09));
+    ctx.restore();
+  }
+
+  function drawCoinsIcon(ctx, cx, cy, size, color) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = Math.max(2, size * 0.075);
+    const r = size * 0.26;
+    // Left coin
+    ctx.beginPath();
+    ctx.arc(cx - size * 0.15, cy - size * 0.06, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = BRAND.red700;
+    ctx.font = `700 ${Math.round(r * 1.25)}px ${FONT_EN}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("฿", cx - size * 0.15, cy - size * 0.04);
+    // Right stack
+    ctx.fillStyle = color;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.ellipse(cx + size * 0.18, cy + size * 0.22 - i * size * 0.14, size * 0.22, size * 0.08, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawBenefitIcon(ctx, idx, cx, cy, size, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(2, size * 0.085);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    const s = size * 0.4;
+    const type = idx % 6;
+
+    if (type === 0) {
+      // Shield with check
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - s);
+      ctx.lineTo(cx + s * 0.85, cy - s * 0.65);
+      ctx.lineTo(cx + s * 0.78, cy + s * 0.18);
+      ctx.quadraticCurveTo(cx, cy + s * 1.05, cx, cy + s * 1.05);
+      ctx.quadraticCurveTo(cx, cy + s * 1.05, cx - s * 0.78, cy + s * 0.18);
+      ctx.lineTo(cx - s * 0.85, cy - s * 0.65);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.moveTo(cx - s * 0.34, cy);
+      ctx.lineTo(cx - s * 0.08, cy + s * 0.28);
+      ctx.lineTo(cx + s * 0.38, cy - s * 0.24);
+      ctx.stroke();
+    } else if (type === 1) {
+      // Bowl / Free meal
+      ctx.beginPath();
+      ctx.arc(cx, cy - s * 0.05, s * 0.85, 0, Math.PI, false);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(cx - s * 0.45, cy + s * 0.75, s * 0.9, s * 0.18);
+      ctx.beginPath();
+      ctx.moveTo(cx - s * 0.35, cy - s * 0.45);
+      ctx.lineTo(cx - s * 0.22, cy - s * 0.92);
+      ctx.moveTo(cx + s * 0.12, cy - s * 0.45);
+      ctx.lineTo(cx + s * 0.25, cy - s * 0.92);
+      ctx.stroke();
+    } else if (type === 2) {
+      // Bonus / Star badge
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? s * 0.96 : s * 0.46;
+        const ang = (Math.PI / 5) * i - Math.PI / 2;
+        const px = cx + Math.cos(ang) * rad;
+        const py = cy + Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    } else if (type === 3) {
+      // Medical / Heart cross
+      roundRectPath(ctx, cx - s * 0.86, cy - s * 0.62, s * 1.72, s * 1.32, s * 0.22);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx - s * 0.35, cy - s * 0.62);
+      ctx.lineTo(cx - s * 0.35, cy - s * 0.88);
+      ctx.lineTo(cx + s * 0.35, cy - s * 0.88);
+      ctx.lineTo(cx + s * 0.35, cy - s * 0.62);
+      ctx.stroke();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(cx - s * 0.12, cy - s * 0.32, s * 0.24, s * 0.72);
+      ctx.fillRect(cx - s * 0.36, cy - s * 0.08, s * 0.72, s * 0.24);
+    } else if (type === 4) {
+      // Growth arrow / Annual raise
+      ctx.beginPath();
+      ctx.moveTo(cx - s * 0.85, cy + s * 0.65);
+      ctx.lineTo(cx - s * 0.2, cy + s * 0.05);
+      ctx.lineTo(cx + s * 0.15, cy + s * 0.35);
+      ctx.lineTo(cx + s * 0.82, cy - s * 0.55);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + s * 0.38, cy - s * 0.58);
+      ctx.lineTo(cx + s * 0.84, cy - s * 0.58);
+      ctx.lineTo(cx + s * 0.84, cy - s * 0.12);
+      ctx.stroke();
+    } else {
+      // Gift box
+      roundRectPath(ctx, cx - s * 0.78, cy - s * 0.22, s * 1.56, s * 1.05, s * 0.16);
+      ctx.fill();
+      roundRectPath(ctx, cx - s * 0.9, cy - s * 0.55, s * 1.8, s * 0.38, s * 0.12);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(cx - s * 0.12, cy - s * 0.55, s * 0.24, s * 1.38);
+    }
+    ctx.restore();
+  }
+
+  function drawMailIcon(ctx, cx, cy, size, color) {
+    ctx.save();
+    const w = size * 0.82;
+    const h = size * 0.6;
+    const x = cx - w / 2;
+    const y = cy - h / 2;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(2, size * 0.1);
+    ctx.lineJoin = "round";
+    roundRectPath(ctx, x, y, w, h, size * 0.1);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + 2, y + 2);
+    ctx.lineTo(cx, cy + h * 0.12);
+    ctx.lineTo(x + w - 2, y + 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawChatIcon(ctx, cx, cy, size, color) {
     ctx.save();
     const w = size * 0.84;
@@ -546,6 +734,14 @@
     const isSquare = fmt.id === "fb11";
     const isStory = fmt.id === "story";
     const isA4 = fmt.id === "a4";
+
+    // Dedicated Premium Agency Editorial Theme ("zaab-agency")
+    if ((state.brand.theme || "zaab-agency") === "zaab-agency") {
+      renderAgencyPoster(ctx, W, H, U, state, assets, fmt);
+      ctx.restore();
+      return;
+    }
+
     const tokens = buildThemeTokens(state);
 
     const padX = Math.round(50 * U);
@@ -1885,6 +2081,718 @@
         tokens.footerSub,
         "left"
       );
+    }
+
+    ctx.restore();
+  }
+
+  /* ==========================================================================
+     PREMIUM AGENCY EDITORIAL POSTER ("zaab-agency")
+     Matches ZAAB ELI Agency Reference Poster:
+     - Warm ivory canvas (#F7F3EC) + right-side softly blended photo
+     - Slanted crimson ribbon ("รับสมัครด่วน!"), big bold Navy title + red subtitle
+     - 4-column floating info bar with Crimson salary block (Single View)
+     - 2-column split cards: "หน้าที่หลัก" (Navy) & "คุณสมบัติ" (Crimson)
+     - Floating Navy tab "สวัสดิการ" card with Crimson vector icons
+     - Overlapping Crimson "สมัครเลย" pill on Deep Navy footer + overlapping QR card
+     ========================================================================== */
+  function renderAgencyPoster(ctx, W, H, U, state, assets, fmt) {
+    const isSquare = fmt.id === "fb11";
+    const isStory = fmt.id === "story";
+    const isA4 = fmt.id === "a4";
+
+    const IVORY = "#F7F3EC";
+    const CREAM_PILL = "#EBE4D8";
+    const NAVY = state.brand.accentColor && state.brand.accentColor !== "#DB4E3A" ? state.brand.accentColor : BRAND.blue900;
+    const CRIMSON = state.brand.primaryColor && state.brand.primaryColor !== "#103F6B" ? state.brand.primaryColor : "#C41E24";
+    const INK = "#1F2937";
+    const MUTED = "#57534E";
+
+    const padX = Math.round(48 * U);
+    const contentW = W - padX * 2;
+
+    // 1. Warm Ivory Paper Base
+    ctx.fillStyle = IVORY;
+    ctx.fillRect(0, 0, W, H);
+
+    // Determine single vs multi view
+    const activeJobs = state.jobs.filter((j) => j.active);
+    const isSingleView = state.mode === "single" || activeJobs.length === 1;
+    const singleJob =
+      state.mode === "single"
+        ? state.jobs.find((j) => j.id === state.spotlightJobId) || activeJobs[0] || state.jobs[0] || null
+        : activeJobs[0] || null;
+
+    // 2. Section Heights
+    const headerH = Math.round(
+      isSquare ? H * 0.275 : isStory ? H * 0.235 : isA4 ? H * 0.265 : H * 0.28
+    );
+    const footerH = Math.round(
+      isSquare ? H * 0.135 : isStory ? H * 0.112 : isA4 ? H * 0.118 : H * 0.128
+    );
+
+    const benefitsList = (state.content.benefitsText || "")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 8);
+    const showBenefits = Boolean(state.content.showBenefits) && benefitsList.length > 0;
+    const benefitsCols = benefitsList.length <= 3 ? benefitsList.length : benefitsList.length <= 6 ? 3 : 4;
+    const benefitsRows = Math.ceil(benefitsList.length / Math.max(1, benefitsCols));
+    const benefitsCardH = showBenefits
+      ? Math.round((benefitsRows === 1 ? (isSquare ? 78 : 88) : isSquare ? 116 : 134) * U)
+      : 0;
+    const benefitsTabH = showBenefits ? Math.round(28 * U) : 0;
+
+    // 3. Draw Hero Header with Softly Faded Storefront / Team Photo
+    const showHero = state.brand.showHero !== false && Boolean(assets.heroImg);
+    if (showHero) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, headerH + 20 * U);
+      ctx.clip();
+      drawImageCover(ctx, assets.heroImg, W * 0.34, 0, W * 0.66, headerH + 20 * U, 0.45, 0.42);
+
+      // Smooth horizontal ivory fade from left so typography has 100% crisp contrast
+      const hFade = ctx.createLinearGradient(W * 0.32, 0, W * 0.78, 0);
+      hFade.addColorStop(0, IVORY);
+      hFade.addColorStop(0.26, rgba(IVORY, 0.96));
+      hFade.addColorStop(0.62, rgba(IVORY, 0.35));
+      hFade.addColorStop(1, "rgba(247, 243, 236, 0)");
+      ctx.fillStyle = hFade;
+      ctx.fillRect(0, 0, W, headerH + 20 * U);
+
+      // Gentle bottom fade into ivory canvas
+      const vFade = ctx.createLinearGradient(0, headerH - 46 * U, 0, headerH + 20 * U);
+      vFade.addColorStop(0, "rgba(247, 243, 236, 0)");
+      vFade.addColorStop(0.85, IVORY);
+      vFade.addColorStop(1, IVORY);
+      ctx.fillStyle = vFade;
+      ctx.fillRect(0, headerH - 46 * U, W, 66 * U);
+      ctx.restore();
+    }
+
+    // Logo top-left (direct on ivory — super clean!)
+    const logoTop = Math.round(24 * U);
+    const maxLogoH = Math.round((isSquare ? 60 : 72) * U);
+    let heroCurY = logoTop;
+
+    if (assets.logoImg) {
+      const maxLogoW = Math.round(220 * U);
+      const ratio = Math.min(maxLogoW / assets.logoImg.naturalWidth, maxLogoH / assets.logoImg.naturalHeight);
+      const lw = assets.logoImg.naturalWidth * ratio;
+      const lh = assets.logoImg.naturalHeight * ratio;
+      ctx.drawImage(assets.logoImg, padX, logoTop, lw, lh);
+      heroCurY = logoTop + lh + 14 * U;
+    } else {
+      // Built-in crisp ZAAB ELI Red + Blue emblem directly on ivory
+      ctx.save();
+      drawChiliMark(ctx, padX + 18 * U, logoTop + 26 * U, 34 * U, BRAND.red500, BRAND.lime, 0);
+      ctx.font = `800 ${Math.round(34 * U)}px ${FONT_DISPLAY}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = BRAND.red500;
+      ctx.fillText("แซ่บ", padX + 42 * U, logoTop + 28 * U);
+      const wZaab = ctx.measureText("แซ่บ").width;
+      ctx.fillStyle = BRAND.blue500;
+      ctx.fillText("อีลี่", padX + 42 * U + wZaab, logoTop + 28 * U);
+      ctx.font = `700 ${Math.round(13 * U)}px ${FONT_EN}`;
+      ctx.fillStyle = NAVY;
+      ctx.fillText("ZAAB ELI · บริษัท อีซิลี่ จำกัด", padX + 43 * U, logoTop + 54 * U);
+      ctx.restore();
+      heroCurY = logoTop + 68 * U;
+    }
+
+    // Optional Full Thai Date pill top-right
+    if (state.content.showDate) {
+      const dateLabel = (state.content.dateText || "").trim() || getThaiTodayLabel();
+      const dFont = Math.round(16 * U);
+      ctx.save();
+      ctx.font = `600 ${dFont}px ${FONT_BODY}`;
+      const dw = ctx.measureText(dateLabel).width + 26 * U;
+      ctx.restore();
+      drawPill(
+        ctx,
+        dateLabel,
+        W - padX - dw,
+        logoTop + 6 * U,
+        dFont,
+        13 * U,
+        6 * U,
+        rgba(NAVY, 0.9),
+        "#FFFFFF",
+        "rgba(255,255,255,0.35)",
+        600
+      );
+    }
+
+    // Slanted Crimson Ribbon flush to left edge (signature reference poster detail!)
+    const ribbonText = isSingleView
+      ? singleJob && singleJob.urgent
+        ? "รับสมัครด่วน!"
+        : "เปิดรับสมัครงาน"
+      : (state.content.kicker || "รับสมัครด่วน!").split("·")[0].trim() || "รับสมัครด่วน!";
+    const ribbonFont = Math.round((isSquare ? 22 : 25) * U);
+    ctx.save();
+    ctx.font = `700 ${ribbonFont}px ${FONT_DISPLAY}`;
+    const ribbonTextW = ctx.measureText(ribbonText).width;
+    const ribbonW = Math.min(W * 0.56, padX + ribbonTextW + 52 * U);
+    const ribbonH = Math.round((isSquare ? 42 : 48) * U);
+    const slant = Math.round(16 * U);
+
+    ctx.fillStyle = isSingleView && singleJob && !singleJob.urgent ? NAVY : CRIMSON;
+    ctx.beginPath();
+    ctx.moveTo(0, heroCurY);
+    ctx.lineTo(ribbonW, heroCurY);
+    ctx.lineTo(ribbonW - slant, heroCurY + ribbonH);
+    ctx.lineTo(0, heroCurY + ribbonH);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(ribbonText, padX, heroCurY + ribbonH / 2 + 1 * U);
+    ctx.restore();
+
+    heroCurY += ribbonH + Math.round((isSquare ? 14 : 18) * U);
+
+    // Hero Big Navy Title + Red Subtitle + Soft Cream Pill
+    const heroTextMaxW = showHero ? Math.round(W * 0.56) : contentW;
+
+    if (isSingleView && singleJob) {
+      const titleFont = Math.round((isSquare ? 46 : 54) * U);
+      ctx.save();
+      ctx.font = `800 ${titleFont}px ${FONT_DISPLAY}`;
+      const titleLines = wrapText(ctx, singleJob.title || "เปิดรับสมัครงาน", heroTextMaxW, 2);
+      ctx.fillStyle = NAVY;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      titleLines.forEach((ln, idx) => {
+        ctx.fillText(ln, padX, heroCurY + idx * (titleFont * 1.15));
+      });
+      ctx.restore();
+      heroCurY += titleLines.length * (titleFont * 1.15) + 6 * U;
+
+      const subText = (singleJob.subtitle || "").trim();
+      if (subText) {
+        drawFittedSingleLine(
+          ctx,
+          subText,
+          padX,
+          heroCurY + 14 * U,
+          heroTextMaxW,
+          Math.round((isSquare ? 23 : 27) * U),
+          Math.round(16 * U),
+          700,
+          FONT_DISPLAY,
+          CRIMSON,
+          "left"
+        );
+        heroCurY += Math.round((isSquare ? 32 : 38) * U);
+      }
+
+      const tagParts = ["ธุรกิจร้านอาหาร แซ่บอีลี่"];
+      if ((singleJob.quota || "").trim()) tagParts.push(`รับ ${singleJob.quota.trim()}`);
+      const pillLabel = tagParts.join("   |   ");
+      if (heroCurY + 34 * U < headerH) {
+        drawPill(
+          ctx,
+          pillLabel,
+          padX,
+          heroCurY + 4 * U,
+          Math.round((isSquare ? 17 : 19) * U),
+          16 * U,
+          6 * U,
+          CREAM_PILL,
+          INK,
+          null,
+          600,
+          8 * U
+        );
+      }
+    } else {
+      // Multi-position editorial hero
+      const mainHead = (state.content.headline || "เปิดรับสมัครงาน").trim();
+      const headSize = Math.round((isSquare ? 52 : 62) * U);
+      drawFittedSingleLine(
+        ctx,
+        mainHead,
+        padX,
+        heroCurY + headSize * 0.48,
+        heroTextMaxW,
+        headSize,
+        Math.round(34 * U),
+        800,
+        FONT_DISPLAY,
+        NAVY,
+        "left"
+      );
+      heroCurY += headSize + 8 * U;
+
+      if ((state.content.subheadline || "").trim()) {
+        drawFittedSingleLine(
+          ctx,
+          state.content.subheadline.trim(),
+          padX,
+          heroCurY + 14 * U,
+          heroTextMaxW + 40 * U,
+          Math.round((isSquare ? 20 : 23) * U),
+          Math.round(15 * U),
+          600,
+          FONT_BODY,
+          CRIMSON,
+          "left"
+        );
+        heroCurY += 34 * U;
+      }
+
+      if (heroCurY + 32 * U < headerH) {
+        drawPill(
+          ctx,
+          `แซ่บอีลี่   |   เปิดรับ ${activeJobs.length} ตำแหน่ง`,
+          padX,
+          heroCurY + 4 * U,
+          Math.round(18 * U),
+          16 * U,
+          6 * U,
+          CREAM_PILL,
+          INK,
+          null,
+          600,
+          8 * U
+        );
+      }
+    }
+
+    // 4. Footer Coordinates (anchored at bottom)
+    const footerY = H - footerH;
+    const footerOverlapTop = Math.round(28 * U); // Space reserved above footer for overlapping "สมัครเลย" pill & QR card
+
+    // 5. Benefits Section Coordinates (anchored above footer + overlap clearance)
+    const sectionGap = Math.round((isSquare ? 16 : 20) * U);
+    let bodyBottom = footerY - footerOverlapTop - Math.round(12 * U);
+
+    if (showBenefits) {
+      const benefitsCardY = bodyBottom - benefitsCardH;
+      drawAgencyBenefitsCard(
+        ctx,
+        padX,
+        benefitsCardY,
+        contentW,
+        benefitsCardH,
+        U,
+        benefitsList,
+        benefitsCols,
+        NAVY,
+        CRIMSON,
+        INK
+      );
+      bodyBottom = benefitsCardY - benefitsTabH - Math.round(14 * U);
+    }
+
+    // 6. Draw Body (Single-Job Agency Reference Layout OR Multi-Job Agency Cards)
+    const bodyTop = headerH - Math.round(4 * U);
+    const bodyH = Math.max(220 * U, bodyBottom - bodyTop);
+
+    if (isSingleView && singleJob) {
+      drawAgencySingleBody(ctx, padX, bodyTop, contentW, bodyH, U, singleJob, NAVY, CRIMSON, INK, MUTED, isSquare);
+    } else {
+      const agencyTokens = {
+        id: "zaab-agency",
+        bg: IVORY,
+        cardBg: "#FFFFFF",
+        cardBorder: "#E5DFD5",
+        cardShadow: "rgba(16, 63, 107, 0.1)",
+        cardBar: NAVY,
+        titleText: NAVY,
+        metaText: MUTED,
+        salaryBg: CRIMSON,
+        salaryText: "#FFFFFF",
+        urgentBg: CRIMSON,
+        urgentText: "#FFFFFF",
+        typeBg: CREAM_PILL,
+        typeText: INK,
+        primary: CRIMSON,
+        pair: NAVY,
+      };
+      drawMultiJobBoard(ctx, padX, bodyTop + 10 * U, contentW, bodyH - 10 * U, U, activeJobs, agencyTokens, fmt.id);
+    }
+
+    // 7. Draw Agency Footer (drawn last so "สมัครเลย" pill and QR card crisply overlap footer top edge!)
+    drawAgencyFooter(ctx, W, footerY, footerH, padX, contentW, U, state, assets, NAVY, CRIMSON);
+  }
+
+  /* ---------- Agency Single-Job Body: 4-Col Info Bar + 2-Col Duties / Qualifications ---------- */
+  function drawAgencySingleBody(ctx, x, y, w, h, U, job, NAVY, CRIMSON, INK, MUTED, isSquare) {
+    // A. 4-Column Quick Info Bar (White card + Crimson right Salary block)
+    const barH = Math.round((isSquare ? 104 : 118) * U);
+    const barR = Math.round(16 * U);
+
+    ctx.save();
+    ctx.shadowColor = "rgba(16, 63, 107, 0.12)";
+    ctx.shadowBlur = 18 * U;
+    ctx.shadowOffsetY = 5 * U;
+    fillRoundRect(ctx, x, y, w, barH, barR, "#FFFFFF");
+    ctx.restore();
+
+    const salColW = Math.round(w * 0.265);
+    const whiteColW = Math.floor((w - salColW) / 3);
+
+    // Crimson Right Block (rounded right corners)
+    fillRoundRect(ctx, x + w - salColW, y, salColW, barH, { tl: 0, tr: barR, br: barR, bl: 0 }, CRIMSON);
+
+    // Vertical hairline dividers between the 3 white columns
+    ctx.save();
+    ctx.strokeStyle = "#E5E7EB";
+    ctx.lineWidth = 1.5 * U;
+    [1, 2].forEach((c) => {
+      const lx = x + whiteColW * c;
+      ctx.beginPath();
+      ctx.moveTo(lx, y + 16 * U);
+      ctx.lineTo(lx, y + barH - 16 * U);
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    const iconY = y + Math.round(barH * 0.3);
+    const iconS = Math.round((isSquare ? 30 : 34) * U);
+    const colFont = Math.round((isSquare ? 16 : 18) * U);
+
+    const drawInfoCol = (colIdx, iconFn, text) => {
+      const cx = x + whiteColW * colIdx + whiteColW / 2;
+      iconFn(ctx, cx, iconY, iconS, NAVY);
+      ctx.save();
+      ctx.font = `600 ${colFont}px ${FONT_BODY}`;
+      const lines = wrapText(ctx, text, whiteColW - 22 * U, 2);
+      ctx.fillStyle = INK;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const lineH = colFont * 1.28;
+      const startY = y + barH * 0.54 + (lines.length === 1 ? lineH * 0.22 : 0);
+      lines.forEach((ln, idx) => {
+        ctx.fillText(ln, cx, startY + idx * lineH);
+      });
+      ctx.restore();
+    };
+
+    drawInfoCol(0, drawPinIcon, (job.branch || "กรุงเทพฯ และปริมณฑล").trim());
+    drawInfoCol(1, drawCalendarIcon, (job.schedule || "ทำงาน 6 วัน หยุด 1 วัน").trim());
+    drawInfoCol(2, drawBriefcaseIcon, (job.type || "พนักงานประจำ").trim());
+
+    // Col 4: Crimson Salary Callout
+    const salCx = x + w - salColW / 2;
+    drawCoinsIcon(ctx, salCx, y + barH * 0.28, iconS, "#FFFFFF");
+    ctx.save();
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.font = `600 ${Math.round((isSquare ? 16 : 18) * U)}px ${FONT_BODY}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("รายได้", salCx, y + barH * 0.56);
+    ctx.restore();
+
+    drawFittedSingleLine(
+      ctx,
+      (job.salary || "ตามตกลง").trim(),
+      salCx,
+      y + barH * 0.79,
+      salColW - 20 * U,
+      Math.round((isSquare ? 22 : 26) * U),
+      Math.round(14 * U),
+      800,
+      FONT_DISPLAY,
+      "#FFFFFF",
+      "center"
+    );
+
+    // B. 2-Column Split Detail Cards ("หน้าที่หลัก" Navy Left | "คุณสมบัติ" Crimson Right)
+    const cardsGap = Math.round(20 * U);
+    const cardsY = y + barH + Math.round((isSquare ? 16 : 22) * U);
+    const cardsH = Math.max(180 * U, y + h - cardsY);
+    const halfW = Math.floor((w - cardsGap) / 2);
+
+    const dutiesList = (job.duties || "")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const reqsList = (job.requirements || "")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const leftBullets =
+      dutiesList.length > 0
+        ? dutiesList
+        : [
+            `ปฏิบัติงานตำแหน่ง ${job.title || "ที่เปิดรับ"} ตามมาตรฐานร้านแซ่บอีลี่`,
+            "ดูแลคุณภาพอาหาร การบริการ และความสะอาดเรียบร้อย",
+            "ทำงานร่วมกับทีมงานสาขาเพื่อสร้างความประทับใจให้ลูกค้า",
+          ];
+
+    const rightBullets =
+      reqsList.length > 0
+        ? reqsList
+        : [
+            "อายุ 18 - 40 ปี บุคลิกภาพดี ยิ้มแย้ม รักงานบริการ",
+            "ไม่จำเป็นต้องมีประสบการณ์ มีพี่เลี้ยงสอนงานให้",
+            "สามารถทำงานเป็นกะและวันหยุดเสาร์-อาทิตย์ได้",
+          ];
+
+    drawAgencyDetailCard(ctx, x, cardsY, halfW, cardsH, U, "หน้าที่หลัก", leftBullets, NAVY, INK, isSquare);
+    drawAgencyDetailCard(ctx, x + halfW + cardsGap, cardsY, halfW, cardsH, U, "คุณสมบัติ", rightBullets, CRIMSON, INK, isSquare);
+  }
+
+  function drawAgencyDetailCard(ctx, x, y, w, h, U, heading, bullets, headerColor, inkColor, isSquare) {
+    const r = Math.round(16 * U);
+    const headH = Math.round((isSquare ? 46 : 52) * U);
+
+    ctx.save();
+    ctx.shadowColor = "rgba(16, 63, 107, 0.1)";
+    ctx.shadowBlur = 16 * U;
+    ctx.shadowOffsetY = 5 * U;
+    fillRoundRect(ctx, x, y, w, h, r, "#FFFFFF");
+    ctx.restore();
+
+    // Colored rounded top header bar
+    fillRoundRect(ctx, x, y, w, headH, { tl: r, tr: r, br: 0, bl: 0 }, headerColor);
+
+    ctx.save();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `700 ${Math.round((isSquare ? 22 : 25) * U)}px ${FONT_DISPLAY}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(heading, x + w / 2, y + headH / 2 + 1 * U);
+    ctx.restore();
+
+    // Bullets inside card body
+    const padX = Math.round(20 * U);
+    const padY = Math.round(18 * U);
+    const availH = h - headH - padY * 2;
+    const baseFont = Math.round((availH < 170 * U ? 16 : availH > 320 * U ? 21 : 19) * U);
+    const lineH = Math.round(baseFont * 1.38);
+    const bulletGap = Math.round((availH > 300 * U ? 14 : 10) * U);
+    const textW = w - padX * 2 - 28 * U;
+    const maxBottom = y + h - padY;
+
+    let curY = y + headH + padY;
+
+    ctx.save();
+    ctx.font = `500 ${baseFont}px ${FONT_BODY}`;
+    ctx.fillStyle = inkColor;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+
+    for (let i = 0; i < bullets.length; i++) {
+      if (curY + lineH > maxBottom) break;
+      const lines = wrapText(ctx, bullets[i], textW, 3);
+      drawCheckCircleIcon(ctx, x + padX + 9 * U, curY + baseFont * 0.56, 20 * U, headerColor, "#FFFFFF");
+      lines.forEach((ln, lIdx) => {
+        if (curY + lIdx * lineH + baseFont <= maxBottom) {
+          ctx.fillText(ln, x + padX + 26 * U, curY + lIdx * lineH);
+        }
+      });
+      curY += lines.length * lineH + bulletGap;
+    }
+    ctx.restore();
+  }
+
+  /* ---------- Agency Floating-Tab Benefits Card ---------- */
+  function drawAgencyBenefitsCard(ctx, x, y, w, h, U, benefits, cols, NAVY, CRIMSON, INK) {
+    const r = Math.round(16 * U);
+    // Floating Navy Pill Tab sitting cleanly above top-left of white card
+    const tabH = Math.round(40 * U);
+    const tabW = Math.round(170 * U);
+    const tabY = y - tabH + 8 * U;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(16, 63, 107, 0.1)";
+    ctx.shadowBlur = 16 * U;
+    ctx.shadowOffsetY = 5 * U;
+    fillRoundRect(ctx, x, y, w, h, r, "#FFFFFF");
+    ctx.restore();
+
+    fillRoundRect(ctx, x, tabY, tabW, tabH, { tl: 14 * U, tr: 14 * U, br: 14 * U, bl: 0 }, NAVY);
+    ctx.save();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `700 ${Math.round(21 * U)}px ${FONT_DISPLAY}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("สวัสดิการ", x + tabW / 2, tabY + tabH / 2);
+    ctx.restore();
+
+    const padX = Math.round(24 * U);
+    const padY = Math.round(14 * U);
+    const rows = Math.ceil(benefits.length / Math.max(1, cols));
+    const colW = (w - padX * 2) / Math.max(1, cols);
+    const rowH = (h - padY * 2) / Math.max(1, rows);
+    const iconS = Math.round((rows === 1 ? 34 : 30) * U);
+    const fontS = Math.round((cols >= 4 ? 16 : 18) * U);
+
+    for (let i = 0; i < benefits.length; i++) {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const bx = x + padX + col * colW;
+      const by = y + padY + row * rowH + rowH / 2;
+
+      drawBenefitIcon(ctx, i, bx + iconS * 0.5, by, iconS, CRIMSON);
+
+      ctx.save();
+      ctx.font = `600 ${fontS}px ${FONT_BODY}`;
+      const lines = wrapText(ctx, benefits[i], colW - iconS - 18 * U, 2);
+      ctx.fillStyle = INK;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      const lh = fontS * 1.24;
+      const startY = lines.length === 1 ? by : by - lh * 0.5;
+      lines.forEach((ln, lIdx) => {
+        ctx.fillText(ln, bx + iconS + 10 * U, startY + lIdx * lh);
+      });
+      ctx.restore();
+    }
+  }
+
+  /* ---------- Agency Signature Footer ("สมัครเลย" Pill + Overlapping QR Card) ---------- */
+  function drawAgencyFooter(ctx, W, y, h, padX, contentW, U, state, assets, NAVY, CRIMSON) {
+    ctx.save();
+    ctx.fillStyle = NAVY;
+    ctx.fillRect(0, y, W, h);
+
+    // Floating Crimson "สมัครเลย" pill overlapping top-left border of footer
+    const pillH = Math.round(46 * U);
+    const pillW = Math.round(210 * U);
+    const pillY = y - Math.round(pillH * 0.52);
+    fillRoundRect(ctx, padX, pillY, pillW, pillH, pillH / 2, CRIMSON);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `700 ${Math.round(24 * U)}px ${FONT_DISPLAY}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("สมัครเลย", padX + pillW / 2, pillY + pillH / 2 + 1 * U);
+
+    // Overlapping White QR Code Card on Right (rises above navy footer top edge!)
+    const qrRise = Math.round(28 * U);
+    const qrCardSize = Math.min(Math.round(h + qrRise - 18 * U), Math.round(176 * U));
+    const qrCardX = W - padX - qrCardSize;
+    const qrCardY = y - qrRise;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.22)";
+    ctx.shadowBlur = 16 * U;
+    ctx.shadowOffsetY = 4 * U;
+    fillRoundRect(ctx, qrCardX, qrCardY, qrCardSize, qrCardSize, 14 * U, "#FFFFFF");
+    ctx.restore();
+    strokeRoundRect(ctx, qrCardX, qrCardY, qrCardSize, qrCardSize, 14 * U, NAVY, 3 * U);
+
+    const qrPad = Math.round(10 * U);
+    if (assets.qrImg) {
+      drawImageContain(ctx, assets.qrImg, qrCardX + qrPad, qrCardY + qrPad, qrCardSize - qrPad * 2, qrCardSize - qrPad * 2);
+    } else {
+      drawPlaceholderQr(ctx, qrCardX + qrPad, qrCardY + qrPad, qrCardSize - qrPad * 2, NAVY);
+    }
+
+    // Contact Details on Left inside Navy bar
+    const leftMaxW = qrCardX - padX - 24 * U;
+    const subY = y + Math.round(38 * U);
+    ctx.fillStyle = BRAND.blue100;
+    ctx.font = `500 ${Math.round(17 * U)}px ${FONT_BODY}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText("สแกน QR Code หรือ Add LINE", padX, subY);
+
+    const phone = (state.content.phone || "").trim();
+    const lineId = (state.content.line || "").trim();
+    const note = (state.content.contactNote || "").trim();
+
+    const rowY = y + Math.round(h * 0.56);
+    let cx = padX;
+
+    if (phone) {
+      const cR = Math.round(18 * U);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(cx + cR, rowY, cR, 0, Math.PI * 2);
+      ctx.fill();
+      drawPhoneIcon(ctx, cx + cR, rowY, Math.round(21 * U), NAVY);
+      cx += cR * 2 + 10 * U;
+
+      const maxPW = lineId ? leftMaxW * 0.5 : leftMaxW - cR * 2 - 12 * U;
+      const used = drawFittedSingleLine(
+        ctx,
+        phone,
+        cx,
+        rowY,
+        maxPW,
+        Math.round(24 * U),
+        Math.round(16 * U),
+        700,
+        FONT_BODY,
+        "#FFFFFF",
+        "left"
+      );
+      ctx.font = `700 ${used}px ${FONT_BODY}`;
+      cx += Math.min(maxPW, ctx.measureText(phone).width) + 22 * U;
+    }
+
+    if (lineId && padX + leftMaxW - cx > 130 * U) {
+      const cR = Math.round(18 * U);
+      ctx.fillStyle = "#06C755";
+      ctx.beginPath();
+      ctx.arc(cx + cR, rowY, cR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `800 ${Math.round(11 * U)}px ${FONT_EN}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("LINE", cx + cR, rowY + 0.5 * U);
+      cx += cR * 2 + 10 * U;
+
+      drawFittedSingleLine(
+        ctx,
+        lineId,
+        cx,
+        rowY,
+        padX + leftMaxW - cx,
+        Math.round(23 * U),
+        Math.round(15 * U),
+        700,
+        FONT_BODY,
+        "#FFFFFF",
+        "left"
+      );
+    }
+
+    if (note) {
+      const noteY = y + Math.round(h * 0.84);
+      const isEmail = note.includes("@");
+      if (isEmail) {
+        drawMailIcon(ctx, padX + 12 * U, noteY, 20 * U, BRAND.blue100);
+        drawFittedSingleLine(
+          ctx,
+          note,
+          padX + 28 * U,
+          noteY,
+          leftMaxW - 28 * U,
+          Math.round(16 * U),
+          Math.round(13 * U),
+          500,
+          FONT_BODY,
+          BRAND.blue100,
+          "left"
+        );
+      } else {
+        drawFittedSingleLine(
+          ctx,
+          note,
+          padX,
+          noteY,
+          leftMaxW,
+          Math.round(16 * U),
+          Math.round(13 * U),
+          500,
+          FONT_BODY,
+          BRAND.blue100,
+          "left"
+        );
+      }
     }
 
     ctx.restore();

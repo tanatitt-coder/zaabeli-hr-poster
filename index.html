@@ -229,8 +229,8 @@
                 </div>
               </div>
               <div>
-                <label class="field-label" for="inp-contact-note">เวลาติดต่อ / เงื่อนไขการสัมภาษณ์</label>
-                <input id="inp-contact-note" class="input" type="text" placeholder="สัมภาษณ์รู้ผลทันที · ติดต่อ จันทร์-เสาร์ 09:00 - 18:00 น." />
+                <label class="field-label" for="inp-contact-note">อีเมลรับสมัครงาน / เวลาติดต่อ</label>
+                <input id="inp-contact-note" class="input" type="text" placeholder="เช่น recruit.zaabeli@gmail.com หรือ จ.-ส. 09:00 - 18:00 น." />
               </div>
               <div>
                 <label class="field-label" for="inp-qr-label">คำอธิบายใต้ QR Code</label>
@@ -243,12 +243,17 @@
         <!-- TAB 3: BRAND & DESIGN (ZAAB ELI ID Book) -->
         <section id="tab-brand" class="tab-panel">
           <div class="card">
-            <h3 class="section-title">ธีมโปสเตอร์ แซ่บอีลี่ (ID Book)</h3>
-            <div class="theme-grid">
-              <button class="theme-option active" data-theme="zaab-red" type="button">
+            <h3 class="section-title">ธีมโปสเตอร์ แซ่บอีลี่</h3>
+            <div class="theme-grid theme-grid-2">
+              <button class="theme-option active" data-theme="zaab-agency" type="button">
+                <span class="theme-swatch swatch-zaab-agency"></span>
+                <span class="theme-name">พรีเมียมเอเจนซี่</span>
+                <span class="theme-desc">ครีม-น้ำเงิน-แดง 2 คอลัมน์</span>
+              </button>
+              <button class="theme-option" data-theme="zaab-red" type="button">
                 <span class="theme-swatch swatch-zaab-red"></span>
                 <span class="theme-name">แดงแซ่บอีลี่</span>
-                <span class="theme-desc">แดงแบรนด์ + ท้ายน้ำเงิน</span>
+                <span class="theme-desc">หัวแดงเข้ม + ท้ายน้ำเงิน</span>
               </button>
               <button class="theme-option" data-theme="zaab-blue" type="button">
                 <span class="theme-swatch swatch-zaab-blue"></span>
@@ -436,13 +441,19 @@
       </div>
       <form id="edit-job-form" class="form-stack">
         <input id="edit-id" type="hidden" />
-        <div>
-          <label class="field-label" for="edit-title">ชื่อตำแหน่ง <span class="req">*</span></label>
-          <input id="edit-title" class="input" type="text" required />
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="edit-title">ชื่อตำแหน่ง <span class="req">*</span></label>
+            <input id="edit-title" class="input" type="text" required />
+          </div>
+          <div>
+            <label class="field-label" for="edit-subtitle">ชื่อรอง / ภาษาอังกฤษ (ไม่บังคับ)</label>
+            <input id="edit-subtitle" class="input" type="text" placeholder="เช่น (Operation Manager)" />
+          </div>
         </div>
         <div class="grid-2">
           <div>
-            <label class="field-label" for="edit-branch">สาขาที่เปิดรับ</label>
+            <label class="field-label" for="edit-branch">สาขา / สถานที่ปฏิบัติงาน</label>
             <input id="edit-branch" class="input" type="text" list="branch-datalist" />
           </div>
           <div>
@@ -452,9 +463,15 @@
         </div>
         <div class="grid-2">
           <div>
+            <label class="field-label" for="edit-schedule">วันและเวลาทำงาน</label>
+            <input id="edit-schedule" class="input" type="text" placeholder="เช่น ทำงาน 6 วัน หยุด 1 วัน" />
+          </div>
+          <div>
             <label class="field-label" for="edit-quota">จำนวนที่รับ (เช่น 2 อัตรา)</label>
             <input id="edit-quota" class="input" type="text" />
           </div>
+        </div>
+        <div class="grid-2">
           <div>
             <label class="field-label" for="edit-type">ประเภทการจ้าง</label>
             <select id="edit-type" class="input">
@@ -464,14 +481,20 @@
               <option value="">ไม่ระบุ</option>
             </select>
           </div>
+          <div style="display:flex;align-items:flex-end;padding-bottom:6px;">
+            <label class="checkbox-inline urgent-check">
+              <input id="edit-urgent" type="checkbox" />
+              <span>ติดป้าย "รับด่วน"</span>
+            </label>
+          </div>
         </div>
-        <label class="checkbox-inline urgent-check">
-          <input id="edit-urgent" type="checkbox" />
-          <span>ติดป้าย "รับด่วน"</span>
-        </label>
         <div>
-          <label class="field-label" for="edit-reqs">คุณสมบัติและหน้าที่งาน (แสดงในโหมดแยกตำแหน่งเดี่ยว — ขึ้นบรรทัดใหม่ต่อข้อ)</label>
-          <textarea id="edit-reqs" class="input textarea" rows="4" placeholder="อายุ 18 - 40 ปี บุคลิกภาพดี รักงานบริการ&#10;ไม่จำเป็นต้องมีประสบการณ์ มีสอนงานให้&#10;สามารถทำงานเป็นกะและวันหยุดเสาร์-อาทิตย์ได้"></textarea>
+          <label class="field-label" for="edit-duties">หน้าที่หลัก / รายละเอียดสาขา (กล่องซ้ายสีน้ำเงิน — ขึ้นบรรทัดใหม่ต่อข้อ)</label>
+          <textarea id="edit-duties" class="input textarea" rows="3" placeholder="บริหารการดำเนินงานให้ได้มาตรฐาน QSC & SOP&#10;ควบคุมต้นทุนและดูแลคุณภาพอาหารและบริการ"></textarea>
+        </div>
+        <div>
+          <label class="field-label" for="edit-reqs">คุณสมบัติผู้สมัคร (กล่องขวาสีแดง — ขึ้นบรรทัดใหม่ต่อข้อ)</label>
+          <textarea id="edit-reqs" class="input textarea" rows="3" placeholder="อายุ 18 - 40 ปี บุคลิกภาพดี รักงานบริการ&#10;ไม่จำเป็นต้องมีประสบการณ์ มีสอนงานให้"></textarea>
         </div>
         <div class="modal-footer">
           <button id="btn-cancel-modal" class="btn btn-ghost" type="button">ยกเลิก</button>

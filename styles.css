@@ -806,6 +806,14 @@ textarea:focus-visible {
   gap: 8px;
 }
 
+.theme-grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.swatch-zaab-agency {
+  background: linear-gradient(135deg, #f7f3ec 0%, #f7f3ec 48%, #c41e24 48%, #c41e24 72%, #103f6b 72%, #103f6b 100%);
+}
+
 .theme-option {
   border: 1.5px solid var(--line);
   background: var(--surface);
