@@ -67,10 +67,10 @@
   --radius-md: 8px;
   --radius-pill: 999px;
 
-  /* Typography */
-  --font-display: "ZT Leelas", "Niramit", sans-serif;
-  --font-body: "Niramit", "Leelawadee UI", "Tahoma", sans-serif;
-  --font-en: "Gotham", "Montserrat", "Niramit", sans-serif;
+  /* Typography: Modern Formal Corporate Thai */
+  --font-display: "Anuphan", "IBM Plex Sans Thai", "Sukhumvit Set", sans-serif;
+  --font-body: "IBM Plex Sans Thai", "Anuphan", "Sukhumvit Set", sans-serif;
+  --font-en: "Montserrat", "IBM Plex Sans Thai", sans-serif;
 }
 
 [data-theme="dark"] {

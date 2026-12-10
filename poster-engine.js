@@ -69,9 +69,9 @@
     mint: "#AFCDB1",
   };
 
-  const FONT_DISPLAY = '"ZT Leelas", "Niramit", "Leelawadee UI", sans-serif';
-  const FONT_BODY = '"Niramit", "Leelawadee UI", "Tahoma", sans-serif';
-  const FONT_EN = '"Gotham", "Montserrat", "Niramit", sans-serif';
+  const FONT_DISPLAY = '"Anuphan", "IBM Plex Sans Thai", "Sukhumvit Set", sans-serif';
+  const FONT_BODY = '"IBM Plex Sans Thai", "Anuphan", "Sukhumvit Set", sans-serif';
+  const FONT_EN = '"Montserrat", "IBM Plex Sans Thai", sans-serif';
 
   let thaiSegmenter = null;
   try {
