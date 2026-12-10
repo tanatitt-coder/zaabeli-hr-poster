@@ -10,8 +10,8 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "zaabeli_hr_poster_studio_v3";
-  const LEGACY_KEYS = ["zaabeli_hr_poster_studio_v2", "zaabeli_hr_poster_studio_v1"];
+  const STORAGE_KEY = "zaabeli_hr_poster_studio_v4";
+  const LEGACY_KEYS = ["zaabeli_hr_poster_studio_v3", "zaabeli_hr_poster_studio_v2", "zaabeli_hr_poster_studio_v1"];
 
   const DEFAULT_STATE = {
     uiTheme: "light", // light | dark
@@ -67,8 +67,6 @@
       "เซ็นทรัลปิ่นเกล้า",
       "สำนักงานใหญ่",
       "โรงงานสมุทรปราการ",
-      "ฉะเชิงเทรา (แปดริ้วสุกี้)",
-      "หลังเซ็นทรัลบางนา (แปดริ้วสุกี้)",
       "ทุกสาขา",
     ],
     jobs: [
@@ -268,46 +266,6 @@
         active: false,
         requirements:
           "ดูแลเอกสารรับ-จ่ายสินค้า สต็อก และประสานงานจัดส่งเข้าสาขาอย่างแม่นยำ",
-      },
-      // --- แปดริ้วสุกี้ ---
-      {
-        id: "job-suki-service",
-        group: "suki",
-        title: "พนักงานบริการ (แปดริ้วสุกี้)",
-        branch: "ฉะเชิงเทรา",
-        salary: "ตามโครงสร้างบริษัท",
-        quota: "2 อัตรา",
-        type: "พนักงานประจำ",
-        urgent: true,
-        active: false,
-        requirements:
-          "ประจำร้านแปดริ้วสุกี้ สาขาฉะเชิงเทรา\nรักงานบริการ ยิ้มแย้มแจ่มใส มีสอนงานให้",
-      },
-      {
-        id: "job-suki-asst2",
-        group: "suki",
-        title: "ผู้ช่วยผู้จัดการร้าน ระดับ 2 (แปดริ้วสุกี้)",
-        branch: "หลังเซ็นทรัลบางนา",
-        salary: "ตามประสบการณ์",
-        quota: "1 อัตรา",
-        type: "พนักงานประจำ",
-        urgent: true,
-        active: false,
-        requirements:
-          "ประจำร้านแปดริ้วสุกี้ สาขาหลังเซ็นทรัลบางนา\nดูแลการดำเนินงานหน้าร้านและทีมพนักงานได้",
-      },
-      {
-        id: "job-suki-hot",
-        group: "suki",
-        title: "พนักงานครัว — ครัวร้อน (แปดริ้วสุกี้)",
-        branch: "หลังเซ็นทรัลบางนา",
-        salary: "ตามโครงสร้างบริษัท",
-        quota: "1 อัตรา",
-        type: "พนักงานประจำ",
-        urgent: true,
-        active: false,
-        requirements:
-          "ประจำร้านแปดริ้วสุกี้ สาขาหลังเซ็นทรัลบางนา\nรักการทำอาหาร ขยัน รักษาความสะอาด",
       },
     ],
   };
@@ -1002,6 +960,9 @@
           if (status !== "เปิดรับสมัครอยู่") continue;
 
           const brand = (line[iBrand] || "").trim();
+          // Keep only แซ่บอีลี่ and Back Office (skip unrelated brands)
+          if (brand && !brand.includes("แซ่บอีลี่") && brand !== "Back Office") continue;
+
           const branch = (line[iBranch] || "").trim();
           const rawTitle = (line[iTitle] || "").trim();
           const station = iStation >= 0 ? (line[iStation] || "").trim() : "";
@@ -1011,12 +972,8 @@
           if (!rawTitle) continue;
           if (branch) branchSet.add(branch);
 
-          const groupKey = brand.includes("แปดริ้ว") ? "suki" : brand === "Back Office" ? "hq" : "store";
-          const displayTitle = station
-            ? `${rawTitle} (${station})`
-            : groupKey === "suki"
-            ? `${rawTitle} (แปดริ้วสุกี้)`
-            : rawTitle;
+          const groupKey = brand === "Back Office" ? "hq" : "store";
+          const displayTitle = station ? `${rawTitle} (${station})` : rawTitle;
           const mapKey = `${groupKey}::${displayTitle}`;
 
           if (!grouped.has(mapKey)) {
@@ -1211,7 +1168,6 @@
     });
 
     document.getElementById("btn-preset-hq").addEventListener("click", () => selectByGroup("hq", "สำนักงานใหญ่"));
-    document.getElementById("btn-preset-suki").addEventListener("click", () => selectByGroup("suki", "แปดริ้วสุกี้"));
 
     document.getElementById("btn-select-urgent").addEventListener("click", () => {
       state.jobs.forEach((j) => (j.active = Boolean(j.urgent)));
