@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สื่อสมัครงาน แซ่บอีลี่ (ZAAB ELI HR Poster Studio)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Niramit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Print-only full-page A4 container -->
+  <div id="print-sheet" class="print-only" aria-hidden="true">
+    <img id="print-image" alt="โปสเตอร์รับสมัครงาน แซ่บอีลี่ สำหรับพิมพ์ A4" />
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="app-shell no-print">
+    <!-- AppHeader (per ZAAB ELI Design System: white logo box 40px, 20px title, 4px brand bottom border) -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="logo-box" aria-hidden="true">
+          <svg class="chili-mark" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18.5 4.2C18.9 5.8 18.2 7.2 16.9 7.8" stroke="#2E7D4F" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M16.8 7.9C20.2 8.7 21.8 12.2 19.6 16.7C17.4 21.1 11.4 23.6 6.4 22.9C5.5 22.8 5.3 21.7 6.1 21.2C9.5 19.3 11.3 16.5 12.4 12.6C13.1 10.1 14.4 7.4 16.8 7.9Z" fill="#DB4E3A"/>
+            <circle cx="15.8" cy="11.4" r="1.1" fill="#F3C7C8"/>
+          </svg>
+          <span class="logo-wordmark">ZAAB ELI</span>
+        </div>
+        <div class="header-title-group">
+          <h1 class="app-title">ระบบสร้างสื่อสมัครงาน แซ่บอีลี่</h1>
+          <p class="app-subtitle">บริษัท อีซิลี่ จำกัด · ปรับตำแหน่งรายวัน พร้อมโพสต์ Facebook และพิมพ์ A4</p>
+        </div>
+      </div>
+
+      <div class="format-bar" role="group" aria-label="เลือกขนาดสื่อ">
+        <button class="format-btn active" data-format="fb45" type="button">
+          <span class="format-tag">4:5</span>
+          <span>FB แนวตั้ง</span>
+        </button>
+        <button class="format-btn" data-format="fb11" type="button">
+          <span class="format-tag">1:1</span>
+          <span>FB จัตุรัส</span>
+        </button>
+        <button class="format-btn" data-format="a4" type="button">
+          <span class="format-tag">A4</span>
+          <span>พิมพ์หน้าร้าน</span>
+        </button>
+        <button class="format-btn" data-format="story" type="button">
+          <span class="format-tag">9:16</span>
+          <span>Story</span>
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-toggle-ui-theme" class="btn btn-ghost btn-icon-only" type="button" title="สลับโหมดสว่าง / โหมดมืด" aria-label="สลับโหมดสว่างหรือโหมดมืด">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button id="btn-copy-caption" class="btn btn-ghost" type="button">
+          คัดลอกข้อความโพสต์
+        </button>
+        <button id="btn-print-a4" class="btn btn-secondary" type="button">
+          พิมพ์ A4 / PDF
+        </button>
+        <button id="btn-download-png" class="btn btn-primary" type="button">
+          ดาวน์โหลดรูป PNG
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2-Pane Workspace -->
+    <main class="workspace">
+      <!-- LEFT PANE: Editor & Job Library -->
+      <aside class="editor-pane">
+        <nav class="editor-tabs" role="tablist">
+          <button class="tab-btn active" data-tab="jobs" role="tab" aria-selected="true" type="button">
+            ตำแหน่งงาน <span id="active-count-pill" class="count-pill">0</span>
+          </button>
+          <button class="tab-btn" data-tab="content" role="tab" aria-selected="false" type="button">
+            หัวข้อ & สวัสดิการ
+          </button>
+          <button class="tab-btn" data-tab="brand" role="tab" aria-selected="false" type="button">
+            ธีม & โลโก้
+          </button>
+          <button class="tab-btn" data-tab="backup" role="tab" aria-selected="false" type="button">
+            สำรอง / แชร์
+          </button>
+        </nav>
+
+        <!-- TAB 1: JOBS -->
+        <section id="tab-jobs" class="tab-panel active">
+          <!-- Mode Switcher -->
+          <div class="card">
+            <div class="card-row-between">
+              <label class="field-label mb-0">รูปแบบการแสดงตำแหน่ง</label>
+              <span class="hint-text" id="mode-hint">แสดงทุกตำแหน่งที่ติ๊กเลือก</span>
+            </div>
+            <div class="segmented-control mt-8">
+              <button class="seg-btn active" data-mode="multi" type="button">
+                รวมหลายตำแหน่ง
+              </button>
+              <button class="seg-btn" data-mode="single" type="button">
+                แยกตำแหน่งเดี่ยว
+              </button>
+            </div>
+          </div>
+
+          <!-- Single Mode Picker -->
+          <div id="single-mode-picker" class="card info-card hidden">
+            <label class="field-label" for="spotlight-select">เลือก 1 ตำแหน่งที่จะเน้นรายละเอียด</label>
+            <select id="spotlight-select" class="input"></select>
+            <p class="hint-text mt-6">กดปุ่ม "แก้ไข" ที่ตำแหน่งด้านล่าง เพื่อเพิ่มคุณสมบัติและหน้าที่งานเฉพาะตำแหน่ง</p>
+          </div>
+
+          <!-- Quick Add Position -->
+          <div class="card">
+            <div class="card-header-mini">
+              <span>เพิ่มตำแหน่งใหม่</span>
+              <span class="hint-text">พิมพ์แล้วกด Enter ได้ทันที</span>
+            </div>
+            <form id="quick-add-form" class="quick-add-grid">
+              <div class="span-2">
+                <label class="field-label" for="qa-title">ชื่อตำแหน่ง <span class="req">*</span></label>
+                <input id="qa-title" class="input" type="text" placeholder="เช่น พนักงานเสิร์ฟ, ผู้ช่วยกุ๊ก, แคชเชียร์" required />
+              </div>
+              <div>
+                <label class="field-label" for="qa-branch">สาขาที่เปิดรับ</label>
+                <input id="qa-branch" class="input" type="text" list="branch-datalist" placeholder="เช่น ทองหล่อ, ทุกสาขา" />
+                <datalist id="branch-datalist"></datalist>
+              </div>
+              <div>
+                <label class="field-label" for="qa-salary">รายได้ / เงินเดือน</label>
+                <input id="qa-salary" class="input" type="text" placeholder="เช่น 15,000 - 18,000 บาท" />
+              </div>
+              <div>
+                <label class="field-label" for="qa-quota">จำนวนอัตรา</label>
+                <input id="qa-quota" class="input" type="text" placeholder="เช่น 2 อัตรา" />
+              </div>
+              <div>
+                <label class="field-label" for="qa-type">ประเภทการจ้าง</label>
+                <select id="qa-type" class="input">
+                  <option value="พนักงานประจำ">พนักงานประจำ</option>
+                  <option value="พาร์ทไทม์">พาร์ทไทม์</option>
+                  <option value="ประจำ / พาร์ทไทม์">ประจำ / พาร์ทไทม์</option>
+                  <option value="">ไม่ระบุ</option>
+                </select>
+              </div>
+              <div class="span-2 quick-add-footer">
+                <label class="checkbox-inline urgent-check">
+                  <input id="qa-urgent" type="checkbox" />
+                  <span>ติดป้าย "รับด่วน"</span>
+                </label>
+                <button class="btn btn-secondary btn-sm" type="submit">เพิ่มตำแหน่ง</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Library Filter & Bulk Controls -->
+          <div class="library-toolbar">
+            <input id="job-search" class="input input-sm" type="search" placeholder="ค้นหาตำแหน่งหรือสาขาในคลัง..." />
+            <div class="bulk-btns">
+              <button id="btn-select-all" class="btn-link" type="button">เลือกทั้งหมด</button>
+              <span>·</span>
+              <button id="btn-select-urgent" class="btn-link" type="button">เฉพาะรับด่วน</button>
+              <span>·</span>
+              <button id="btn-clear-all" class="btn-link" type="button">เอาออกทั้งหมด</button>
+            </div>
+          </div>
+
+          <!-- Job List -->
+          <div id="job-list" class="job-list" aria-live="polite"></div>
+        </section>
+
+        <!-- TAB 2: HEADLINES & BENEFITS -->
+        <section id="tab-content" class="tab-panel">
+          <div class="card">
+            <h3 class="section-title">ข้อความหัวโปสเตอร์</h3>
+            <div class="form-stack">
+              <div>
+                <label class="field-label" for="inp-kicker">ป้ายข้อความด้านบน</label>
+                <input id="inp-kicker" class="input" type="text" placeholder="เช่น รับสมัครด่วนหลายอัตรา · ร่วมทีมแซ่บ" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-headline">หัวข้อหลัก</label>
+                <input id="inp-headline" class="input" type="text" placeholder="เช่น เปิดรับสมัครงาน" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-subheadline">ข้อความรอง</label>
+                <input id="inp-subheadline" class="input" type="text" placeholder="เช่น มาร่วมเป็นส่วนหนึ่งของครอบครัว แซ่บอีลี่" />
+              </div>
+              <div class="inline-toggle-row">
+                <label class="checkbox-inline">
+                  <input id="chk-show-date" type="checkbox" />
+                  <span>แสดงวันที่อัปเดต</span>
+                </label>
+                <input id="inp-date-text" class="input input-sm date-input" type="text" placeholder="อัตโนมัติ (วันนี้)" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-row-between">
+              <h3 class="section-title mb-0">สวัสดิการพนักงาน</h3>
+              <label class="checkbox-inline">
+                <input id="chk-show-benefits" type="checkbox" />
+                <span>แสดงบนภาพ</span>
+              </label>
+            </div>
+            <p class="hint-text mt-4">แยกแต่ละรายการด้วยการขึ้นบรรทัดใหม่ (แนะนำ 4–6 ข้อ เพื่อให้อ่านง่ายบนมือถือ)</p>
+            <textarea id="inp-benefits" class="input textarea mt-8" rows="5"></textarea>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">ช่องทางสมัครงาน & ติดต่อฝ่ายบุคคล</h3>
+            <div class="form-stack">
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="inp-phone">เบอร์โทรศัพท์</label>
+                  <input id="inp-phone" class="input" type="text" placeholder="08X-XXX-XXXX" />
+                </div>
+                <div>
+                  <label class="field-label" for="inp-line">LINE ฝ่ายบุคคล</label>
+                  <input id="inp-line" class="input" type="text" placeholder="@zaabelihr" />
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="inp-contact-note">เวลาติดต่อ / เงื่อนไขการสัมภาษณ์</label>
+                <input id="inp-contact-note" class="input" type="text" placeholder="สัมภาษณ์รู้ผลทันที · ติดต่อ จันทร์-เสาร์ 09:00 - 18:00 น." />
+              </div>
+              <div>
+                <label class="field-label" for="inp-qr-label">คำอธิบายใต้ QR Code</label>
+                <input id="inp-qr-label" class="input" type="text" placeholder="สแกนสมัครงาน" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: BRAND & DESIGN (ZAAB ELI ID Book) -->
+        <section id="tab-brand" class="tab-panel">
+          <div class="card">
+            <h3 class="section-title">ธีมโปสเตอร์ แซ่บอีลี่ (ID Book)</h3>
+            <div class="theme-grid">
+              <button class="theme-option active" data-theme="zaab-red" type="button">
+                <span class="theme-swatch swatch-zaab-red"></span>
+                <span class="theme-name">แดงแซ่บอีลี่</span>
+                <span class="theme-desc">แดงแบรนด์ + ท้ายน้ำเงิน</span>
+              </button>
+              <button class="theme-option" data-theme="zaab-blue" type="button">
+                <span class="theme-swatch swatch-zaab-blue"></span>
+                <span class="theme-name">น้ำเงิน / ปริ้น A4</span>
+                <span class="theme-desc">พื้นขาว ประหยัดหมึก</span>
+              </button>
+              <button class="theme-option" data-theme="zaab-charcoal" type="button">
+                <span class="theme-swatch swatch-zaab-charcoal"></span>
+                <span class="theme-name">ถ่านเข้ม ID Book</span>
+                <span class="theme-desc">เด่นชัดบนฟีด Facebook</span>
+              </button>
+            </div>
+            <label class="checkbox-inline mt-10">
+              <input id="chk-brand-pattern" type="checkbox" />
+              <span>แสดงลวดลายกราฟิกพริกประดับขอบโปสเตอร์ (ID Book Pattern)</span>
+            </label>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">ชุดสีแบรนด์ (ZAAB ELI Palette)</h3>
+            <div class="palette-row" role="group" aria-label="ชุดสีตาม ID Book">
+              <button class="palette-dot" data-primary="#DB4E3A" data-accent="#103F6B" style="--c1:#DB4E3A;--c2:#103F6B" title="แดงโลโก้ (#DB4E3A) + น้ำเงินกรมท่า (#103F6B) — ทางการ" type="button"></button>
+              <button class="palette-dot" data-primary="#B4242E" data-accent="#155793" style="--c1:#B4242E;--c2:#155793" title="แดงเข้ม (#B4242E) + น้ำเงินเข้ม (#155793)" type="button"></button>
+              <button class="palette-dot" data-primary="#7E1319" data-accent="#103F6B" style="--c1:#7E1319;--c2:#103F6B" title="แดงเลือดหมู (#7E1319) + น้ำเงินกรมท่า (#103F6B)" type="button"></button>
+              <button class="palette-dot" data-primary="#103F6B" data-accent="#DB4E3A" style="--c1:#103F6B;--c2:#DB4E3A" title="น้ำเงินกรมท่า (#103F6B) + แดงโลโก้ (#DB4E3A)" type="button"></button>
+              <button class="palette-dot" data-primary="#155793" data-accent="#B4242E" style="--c1:#155793;--c2:#B4242E" title="น้ำเงินเข้ม (#155793) + แดงเข้ม (#B4242E)" type="button"></button>
+            </div>
+            <div class="grid-2 mt-10">
+              <div>
+                <label class="field-label" for="inp-primary-color">สีหลักแบรนด์ (Red / Primary)</label>
+                <div class="color-input-wrap">
+                  <input id="inp-primary-color" type="color" value="#DB4E3A" />
+                  <input id="inp-primary-hex" class="input input-sm" type="text" value="#DB4E3A" maxlength="7" />
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="inp-accent-color">สีคู่แบรนด์ (Blue / Pair)</label>
+                <div class="color-input-wrap">
+                  <input id="inp-accent-color" type="color" value="#103F6B" />
+                  <input id="inp-accent-hex" class="input input-sm" type="text" value="#103F6B" maxlength="7" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">โลโก้ แซ่บอีลี่ และ QR สมัครงาน</h3>
+            <div class="form-stack">
+              <div>
+                <label class="field-label" for="inp-org-name">ชื่อแบรนด์ / บริษัท</label>
+                <input id="inp-org-name" class="input" type="text" placeholder="แซ่บอีลี่ · ZAAB ELI" />
+              </div>
+
+              <!-- Logo Upload -->
+              <div class="asset-upload-box">
+                <div class="asset-info">
+                  <div class="field-label mb-0">โลโก้ แซ่บอีลี่ (PNG พื้นใส)</div>
+                  <p class="hint-text">รองรับไฟล์ zaabeli-logo-full จาก ID Book</p>
+                </div>
+                <div class="asset-controls">
+                  <label class="btn btn-secondary btn-sm file-btn">
+                    อัปโหลดโลโก้
+                    <input id="file-logo" type="file" accept="image/*" hidden />
+                  </label>
+                  <button id="btn-remove-logo" class="btn btn-danger-outline btn-sm hidden" type="button">ลบ</button>
+                </div>
+              </div>
+              <label class="checkbox-inline" id="logo-badge-option">
+                <input id="chk-logo-pill" type="checkbox" />
+                <span>วางโลโก้ในกล่องขาว (ตามกฎ ID Book สำหรับพื้นเข้ม)</span>
+              </label>
+
+              <!-- Locked Official QR Code -->
+              <div class="asset-upload-box">
+                <div class="asset-info">
+                  <div class="field-label mb-0">QR Code สมัครงาน (LINE ทางการ)</div>
+                  <p class="hint-text">ล็อกใช้ QR Code สมัครงานทางการของ แซ่บอีลี่ เท่านั้น</p>
+                </div>
+                <div class="asset-controls">
+                  <span class="badge-type">ล็อกถาวร</span>
+                </div>
+              </div>
+
+              <!-- Storefront Hero Photo -->
+              <div class="asset-upload-box">
+                <div class="asset-info">
+                  <div class="field-label mb-0">ภาพบรรยากาศหน้าร้าน แซ่บอีลี่</div>
+                  <p class="hint-text">ใช้ภาพหน้าร้านจริงเป็นค่าเริ่มต้น (เปลี่ยนภาพสาขาอื่นได้)</p>
+                </div>
+                <div class="asset-controls">
+                  <label class="btn btn-secondary btn-sm file-btn">
+                    เปลี่ยนภาพ
+                    <input id="file-hero" type="file" accept="image/*" hidden />
+                  </label>
+                  <button id="btn-remove-hero" class="btn btn-ghost btn-sm hidden" type="button">ใช้ภาพเริ่มต้น</button>
+                </div>
+              </div>
+              <label class="checkbox-inline">
+                <input id="chk-show-hero" type="checkbox" />
+                <span>แสดงภาพหน้าร้านบนหัวโปสเตอร์ (เอาออกได้ถ้าต้องการพิมพ์ประหยัดหมึก)</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: BACKUP & TEAM SHARING -->
+        <section id="tab-backup" class="tab-panel">
+          <div class="card">
+            <h3 class="section-title">สำรองข้อมูลและแชร์ให้ทีมฝ่ายบุคคล</h3>
+            <p class="hint-text">
+              คลังตำแหน่งงาน โลโก้ และข้อมูลติดต่อจะถูกบันทึกอัตโนมัติในเครื่องนี้
+              หากต้องการใช้ชุดข้อมูลเดียวกันหลายเครื่อง ให้ส่งออกเป็นไฟล์ <code>.json</code> เก็บไว้ในโฟลเดอร์ Google Drive นี้
+            </p>
+            <div class="backup-actions mt-12">
+              <button id="btn-export-json" class="btn btn-secondary btn-sm" type="button">
+                ส่งออกไฟล์ตั้งค่า (.json)
+              </button>
+              <label class="btn btn-secondary btn-sm file-btn">
+                นำเข้าไฟล์ตั้งค่า (.json)
+                <input id="file-import-json" type="file" accept="application/json,.json" hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="section-title">รายชื่อสาขาที่ใช้บ่อย</h3>
+            <p class="hint-text">พิมพ์ชื่อสาขาบรรทัดละ 1 สาขา เพื่อขึ้นแนะนำอัตโนมัติเมื่อเพิ่มตำแหน่ง</p>
+            <textarea id="inp-branches" class="input textarea mt-8" rows="5"></textarea>
+          </div>
+
+          <div class="card danger-zone">
+            <h3 class="section-title">รีเซ็ตข้อมูลเริ่มต้น</h3>
+            <p class="hint-text">ล้างการตั้งค่าทั้งหมดและกลับไปใช้ข้อมูลตัวอย่างของ แซ่บอีลี่</p>
+            <button id="btn-reset-demo" class="btn btn-danger-outline btn-sm mt-8" type="button">
+              รีเซ็ตกลับเป็นค่าเริ่มต้น
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- RIGHT PANE: Live Poster Preview -->
+      <section class="preview-pane">
+        <div class="preview-header">
+          <div class="preview-meta">
+            <span id="preview-badge" class="meta-pill">Facebook แนวตั้ง 4:5 · 1080 × 1350 px</span>
+            <span id="preview-status" class="meta-text">แสดง 5 ตำแหน่ง</span>
+          </div>
+          <div class="preview-quick-actions">
+            <button id="btn-download-jpg" class="btn btn-ghost btn-sm" type="button">ดาวน์โหลด JPG</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage" id="canvas-stage">
+          <div class="canvas-frame">
+            <canvas id="poster-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="preview-footer">
+          <span class="hint-text">ZAAB ELI Design System · ภาพอัปเดตอัตโนมัติทันทีที่พิมพ์ พร้อมตัดคำภาษาไทยและจัดระยะไม่ให้ซ้อนทับ</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Job Modal -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">แก้ไขรายละเอียดตำแหน่ง</h2>
+        <button id="btn-close-modal" class="icon-btn" type="button" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+      <form id="edit-job-form" class="form-stack">
+        <input id="edit-id" type="hidden" />
+        <div>
+          <label class="field-label" for="edit-title">ชื่อตำแหน่ง <span class="req">*</span></label>
+          <input id="edit-title" class="input" type="text" required />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="edit-branch">สาขาที่เปิดรับ</label>
+            <input id="edit-branch" class="input" type="text" list="branch-datalist" />
+          </div>
+          <div>
+            <label class="field-label" for="edit-salary">รายได้ / เงินเดือน</label>
+            <input id="edit-salary" class="input" type="text" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="edit-quota">จำนวนที่รับ (เช่น 2 อัตรา)</label>
+            <input id="edit-quota" class="input" type="text" />
+          </div>
+          <div>
+            <label class="field-label" for="edit-type">ประเภทการจ้าง</label>
+            <select id="edit-type" class="input">
+              <option value="พนักงานประจำ">พนักงานประจำ</option>
+              <option value="พาร์ทไทม์">พาร์ทไทม์</option>
+              <option value="ประจำ / พาร์ทไทม์">ประจำ / พาร์ทไทม์</option>
+              <option value="">ไม่ระบุ</option>
+            </select>
+          </div>
+        </div>
+        <label class="checkbox-inline urgent-check">
+          <input id="edit-urgent" type="checkbox" />
+          <span>ติดป้าย "รับด่วน"</span>
+        </label>
+        <div>
+          <label class="field-label" for="edit-reqs">คุณสมบัติและหน้าที่งาน (แสดงในโหมดแยกตำแหน่งเดี่ยว — ขึ้นบรรทัดใหม่ต่อข้อ)</label>
+          <textarea id="edit-reqs" class="input textarea" rows="4" placeholder="อายุ 18 - 40 ปี บุคลิกภาพดี รักงานบริการ&#10;ไม่จำเป็นต้องมีประสบการณ์ มีสอนงานให้&#10;สามารถทำงานเป็นกะและวันหยุดเสาร์-อาทิตย์ได้"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-cancel-modal" class="btn btn-ghost" type="button">ยกเลิก</button>
+          <button class="btn btn-primary" type="submit">บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notice / Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="official-assets.js"></script>
+  <script src="poster-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
