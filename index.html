@@ -162,9 +162,13 @@
           <div class="library-toolbar">
             <input id="job-search" class="input input-sm" type="search" placeholder="ค้นหาตำแหน่งหรือสาขาในคลัง..." />
             <div class="bulk-btns">
-              <button id="btn-select-all" class="btn-link" type="button">เลือกทั้งหมด</button>
+              <button id="btn-preset-store" class="btn-link" type="button">หน้าร้านแซ่บอีลี่</button>
               <span>·</span>
-              <button id="btn-select-urgent" class="btn-link" type="button">เฉพาะรับด่วน</button>
+              <button id="btn-preset-hq" class="btn-link" type="button">สำนักงานใหญ่</button>
+              <span>·</span>
+              <button id="btn-preset-suki" class="btn-link" type="button">แปดริ้วสุกี้</button>
+              <span>·</span>
+              <button id="btn-select-urgent" class="btn-link" type="button">เฉพาะด่วน</button>
               <span>·</span>
               <button id="btn-clear-all" class="btn-link" type="button">เอาออกทั้งหมด</button>
             </div>
@@ -354,6 +358,19 @@
 
         <!-- TAB 4: BACKUP & TEAM SHARING -->
         <section id="tab-backup" class="tab-panel">
+          <div class="card">
+            <h3 class="section-title">นำเข้าตำแหน่งจากรายงาน CSV (HR Center)</h3>
+            <p class="hint-text">
+              รองรับไฟล์สรุปรายงานใบขอเปิดรับคน (.csv) จากระบบ HR Center โดยตรง ระบบจะดึงเฉพาะใบที่สถานะ "เปิดรับสมัครอยู่" รวมจำนวนอัตราต่อตำแหน่งให้อัตโนมัติ (ไม่นำเข้าชื่อพนักงานหรือหมายเหตุภายใน)
+            </p>
+            <div class="backup-actions mt-10">
+              <label class="btn btn-primary btn-sm file-btn">
+                นำเข้าไฟล์ CSV รายงานใบขอเปิดรับคน
+                <input id="file-import-csv" type="file" accept=".csv,text/csv" hidden />
+              </label>
+            </div>
+          </div>
+
           <div class="card">
             <h3 class="section-title">สำรองข้อมูลและแชร์ให้ทีมฝ่ายบุคคล</h3>
             <p class="hint-text">

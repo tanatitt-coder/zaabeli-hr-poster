@@ -10,14 +10,14 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "zaabeli_hr_poster_studio_v2";
-  const LEGACY_KEY = "zaabeli_hr_poster_studio_v1";
+  const STORAGE_KEY = "zaabeli_hr_poster_studio_v3";
+  const LEGACY_KEYS = ["zaabeli_hr_poster_studio_v2", "zaabeli_hr_poster_studio_v1"];
 
   const DEFAULT_STATE = {
     uiTheme: "light", // light | dark
     format: "fb45", // fb45 | fb11 | a4 | story
     mode: "multi", // multi | single
-    spotlightJobId: "job-1",
+    spotlightJobId: "job-store-service",
     brand: {
       orgName: "แซ่บอีลี่ · บริษัท อีซิลี่ จำกัด",
       theme: "zaab-red", // zaab-red | zaab-blue | zaab-charcoal
@@ -50,87 +50,264 @@
       qrLabel: "สแกนสมัครงาน",
     },
     branches: [
-      "ทองหล่อ",
+      "เซ็นทรัลภูเก็ต",
+      "ซีคอนศรีนครินทร์",
+      "เมกะบางนา",
+      "ดิ เอ็มควอเทียร์",
+      "วันแบงค็อก",
+      "ลิตเติ้ลวอล์คพรานนก",
+      "เซ็นทรัลสีลม",
+      "ทรูดิจิทัลพาร์ค",
+      "ไอคอนสยาม",
       "เซ็นทรัลเวิลด์",
-      "สยามพารากอน",
-      "เมกาบางนา",
-      "เอ็มควอเทียร์",
-      "เซ็นทรัลลาดพร้าว",
+      "สเปลรังสิต",
+      "เซ็นทรัลพระราม 3",
+      "เดอะมอลล์บางแค",
+      "เซ็นทรัลพระราม 2",
+      "เซ็นทรัลปิ่นเกล้า",
       "สำนักงานใหญ่",
+      "โรงงานสมุทรปราการ",
+      "ฉะเชิงเทรา (แปดริ้วสุกี้)",
+      "หลังเซ็นทรัลบางนา (แปดริ้วสุกี้)",
       "ทุกสาขา",
     ],
     jobs: [
+      // --- หน้าร้าน แซ่บอีลี่ (เปิดรับจริง ณ 10 ธ.ค. 2569) ---
       {
-        id: "job-1",
-        title: "พนักงานบริการ / เสิร์ฟ",
-        branch: "ทองหล่อ / เซ็นทรัลเวิลด์",
-        salary: "15,000 - 18,000 บาท",
-        quota: "4 อัตรา",
+        id: "job-store-hot",
+        group: "store",
+        title: "พนักงานครัว (ครัวร้อน)",
+        branch: "9 สาขา (ภูเก็ต, ซีคอนฯ, เมกะฯ, สีลม, รังสิต, พระราม 3 ฯลฯ)",
+        salary: "ตามโครงสร้าง + สวัสดิการ",
+        quota: "23 อัตรา",
         type: "พนักงานประจำ",
         urgent: true,
         active: true,
         requirements:
-          "อายุ 18 - 40 ปี บุคลิกภาพดี ยิ้มแย้ม รักงานบริการ\nไม่จำเป็นต้องมีประสบการณ์ มีพี่เลี้ยงสอนงานให้\nสามารถทำงานเป็นกะและวันหยุดเสาร์-อาทิตย์ได้",
+          "รับสมัครสาขา: เซ็นทรัลภูเก็ต (7), ซีคอนศรีนครินทร์ (6), เมกะบางนา (2), เซ็นทรัลสีลม (2), สเปลรังสิต (2), เซ็นทรัลพระราม 3 (2), ดิ เอ็มควอเทียร์ (1), ไอคอนสยาม (1), เดอะมอลล์บางแค (1)\nมีใจรักในการทำอาหาร ขยัน และรักษาความสะอาด\nหากมีประสบการณ์ครัวไทย-อีสานจะพิจารณาเป็นพิเศษ",
       },
       {
-        id: "job-2",
-        title: "ผู้ช่วยกุ๊ก / ครัวอีสาน",
-        branch: "เมกาบางนา / สยามพารากอน",
-        salary: "16,000 - 20,000 บาท",
-        quota: "3 อัตรา",
+        id: "job-store-service",
+        group: "store",
+        title: "พนักงานบริการ",
+        branch: "11 สาขา (ภูเก็ต, ซีคอนฯ, เมกะฯ, ไอคอนสยาม, OBK, CTW ฯลฯ)",
+        salary: "ตามโครงสร้าง + Service Charge",
+        quota: "19 อัตรา",
         type: "พนักงานประจำ",
         urgent: true,
         active: true,
         requirements:
-          "มีใจรักในการทำอาหาร ขยัน และรักษาความสะอาด\nหากมีประสบการณ์ครัวไทย-อีสานจะพิจารณาเป็นพิเศษ\nพร้อมเริ่มงานได้ทันทีจะรับพิจารณาเป็นพิเศษ",
+          "รับสมัครสาขา: เซ็นทรัลภูเก็ต (5), ซีคอนศรีนครินทร์ (5), เมกะบางนา (2), วันแบงค็อก (2), ไอคอนสยาม (2), ดิ เอ็มควอเทียร์, ลิตเติ้ลวอล์คพรานนก, เซ็นทรัลสีลม, ทรูดิจิทัลพาร์ค, เซ็นทรัลเวิลด์, เซ็นทรัลพระราม 2\nบุคลิกภาพดี ยิ้มแย้ม รักงานบริการ มีสอนงานให้\nสาขาไอคอนสยาม หากสื่อสารภาษาอังกฤษหรือจีนได้จะพิจารณาเป็นพิเศษ",
       },
       {
-        id: "job-3",
-        title: "พนักงานแคชเชียร์",
-        branch: "เซ็นทรัลเวิลด์",
-        salary: "15,500 - 17,500 บาท",
+        id: "job-store-somtum",
+        group: "store",
+        title: "พนักงานครัว (ครัวส้มตำ)",
+        branch: "9 สาขา (ภูเก็ต, พรานนก, เมกะฯ, EMQ, OBK, CTW, ปิ่นเกล้า ฯลฯ)",
+        salary: "ตามโครงสร้าง + สวัสดิการ",
+        quota: "12 อัตรา",
+        type: "พนักงานประจำ",
+        urgent: true,
+        active: true,
+        requirements:
+          "รับสมัครสาขา: เซ็นทรัลภูเก็ต (3), ลิตเติ้ลวอล์คพรานนก (2), ซีคอนศรีนครินทร์, เมกะบางนา, ดิ เอ็มควอเทียร์, วันแบงค็อก, เซ็นทรัลเวิลด์, สเปลรังสิต, เซ็นทรัลปิ่นเกล้า\nรักการทำอาหารอีสาน สะอาด คล่องแคล่ว มีสอนสูตรมาตรฐานร้านให้",
+      },
+      {
+        id: "job-store-asst2",
+        group: "store",
+        title: "ผู้ช่วยผู้จัดการร้าน ระดับ 2",
+        branch: "ภูเก็ต, ซีคอนฯ, เมกะฯ, วันแบงค็อก, พรานนก, ทรูดิจิทัลพาร์ค",
+        salary: "ตามประสบการณ์ + โบนัส",
+        quota: "6 อัตรา",
+        type: "พนักงานประจำ",
+        urgent: true,
+        active: true,
+        requirements:
+          "มีประสบการณ์งานบริการหรือบริหารร้านอาหาร\nสามารถดูแลทีมงาน คุมคุณภาพอาหารและบริการหน้าร้านได้\nพร้อมเติบโตเป็นระดับผู้จัดการสาขาในอนาคต",
+      },
+      {
+        id: "job-store-mt",
+        group: "store",
+        title: "ผู้จัดการร้านฝึกหัด (MT)",
+        branch: "ภูเก็ต, ซีคอนฯ, เมกะฯ, EMQ, เซ็นทรัลเวิลด์, เดอะมอลล์บางแค",
+        salary: "ตามโครงสร้างบริษัท",
+        quota: "6 อัตรา",
+        type: "พนักงานประจำ",
+        urgent: true,
+        active: true,
+        requirements:
+          "มีความตั้งใจเรียนรู้งานบริหารร้านอาหารครบทุกตำแหน่ง\nมีภาวะผู้นำ สื่อสารดี และพร้อมพัฒนาสู่ระดับผู้บริหารสาขา",
+      },
+      {
+        id: "job-store-rm",
+        group: "store",
+        title: "ผู้จัดการสาขา",
+        branch: "เซ็นทรัลภูเก็ต (สาขาใหม่), ทรูดิจิทัลพาร์ค",
+        salary: "ตามประสบการณ์ + สวัสดิการ",
         quota: "2 อัตรา",
         type: "พนักงานประจำ",
-        urgent: false,
-        active: true,
-        requirements:
-          "วุฒิ ม.6 / ปวช. ขึ้นไป ใช้คอมพิวเตอร์และระบบคิดเงินหน้าร้านได้\nมีความละเอียดรอบคอบ ซื่อสัตย์ และสื่อสารชัดเจน",
-      },
-      {
-        id: "job-4",
-        title: "ผู้ช่วยผู้จัดการสาขา",
-        branch: "ทองหล่อ",
-        salary: "22,000 - 28,000 บาท",
-        quota: "1 อัตรา",
-        type: "พนักงานประจำ",
         urgent: true,
         active: true,
         requirements:
-          "มีประสบการณ์บริหารร้านอาหารอย่างน้อย 1-2 ปี\nสามารถดูแลพนักงาน คุมมาตรฐานอาหารและบริการได้ดี\nมีภาวะผู้นำและแก้ไขปัญหาเฉพาะหน้าได้",
+          "มีประสบการณ์ผู้จัดการร้านอาหารอย่างน้อย 2 ปีขึ้นไป\nสามารถบริหารทีม ยอดขาย ต้นทุน และมาตรฐานร้านได้อย่างมืออาชีพ\nสาขาเซ็นทรัลภูเก็ต มีอบรมที่กรุงเทพฯ ก่อนเปิดสาขา",
       },
       {
-        id: "job-5",
-        title: "พนักงานพาร์ทไทม์ (เสาร์-อาทิตย์)",
-        branch: "ทุกสาขา",
-        salary: "ชั่วโมงละ 65 - 75 บาท",
-        quota: "หลายอัตรา",
-        type: "พาร์ทไทม์",
-        urgent: false,
-        active: true,
-        requirements:
-          "นักศึกษาหรือบุคคลทั่วไป อายุ 18 ปีขึ้นไป\nเลือกวันและเวลาทำงานได้ มีอาหารพนักงานฟรี",
-      },
-      {
-        id: "job-6",
-        title: "พนักงานล้างจาน / ดูแลความสะอาด",
-        branch: "เอ็มควอเทียร์",
-        salary: "14,000 - 15,500 บาท",
+        id: "job-store-wash",
+        group: "store",
+        title: "พนักงานครัว (ครัวล้าง)",
+        branch: "เซ็นทรัลภูเก็ต, ซีคอนศรีนครินทร์ (สาขาใหม่)",
+        salary: "ตามโครงสร้างบริษัท",
         quota: "2 อัตรา",
         type: "พนักงานประจำ",
         urgent: false,
         active: false,
         requirements:
-          "ขยัน อดทน รักความสะอาด ไม่จำกัดวุฒิการศึกษา\nสามารถทำงานเป็นกะได้",
+          "ขยัน อดทน รักความสะอาด ไม่จำกัดวุฒิการศึกษา\nมีอาหารพนักงานฟรีและสวัสดิการครบ",
+      },
+      // --- สำนักงานใหญ่ / Back Office ---
+      {
+        id: "job-hq-ops",
+        group: "hq",
+        title: "ผู้จัดการฝ่ายปฏิบัติการ",
+        branch: "สำนักงานใหญ่",
+        salary: "ตามประสบการณ์",
+        quota: "1 อัตรา",
+        type: "พนักงานประจำ",
+        urgent: true,
+        active: false,
+        requirements:
+          "มีประสบการณ์บริหารธุรกิจร้านอาหารโดยตรงอย่างน้อย 5 ปี\nวางแผนกลยุทธ์และคุมมาตรฐานการปฏิบัติงานทุกสาขาได้",
+      },
+      {
+        id: "job-hq-area",
+        group: "hq",
+        title: "ผู้จัดการเขต (Area Manager)",
+        branch: "สำนักงานใหญ่",
+        salary: "ตามประสบการณ์",
+        quota: "2 อัตรา",
+        type: "พนักงานประจำ",
+        urgent: true,
+        active: false,
+        requirements:
+          "มีประสบการณ์ธุรกิจร้านอาหารโดยตรงอย่างน้อย 3 ปี\nดูแลและพัฒนาผลการดำเนินงานหลายสาขาได้",
+      },
+      {
+        id: "job-hq-maint",
+        group: "hq",
+        title: "ช่างซ่อมบำรุง",
+        branch: "สำนักงานใหญ่ (ดูแลสาขา)",
+        salary: "ตามประสบการณ์",
+        quota: "3 อัตรา",
+        type: "พนักงานประจำ",
+        urgent: true,
+        active: false,
+        requirements:
+          "มีความรู้ด้านงานซ่อมบำรุงระบบไฟฟ้า ประปา แอร์ หรืออุปกรณ์ครัวร้านอาหาร\nสามารถเดินทางดูแลตามสาขาได้",
+      },
+      {
+        id: "job-hq-mkt",
+        group: "hq",
+        title: "เจ้าหน้าที่การตลาด / ดิจิทัล / กราฟิก (อาวุโส)",
+        branch: "สำนักงานใหญ่",
+        salary: "ตามประสบการณ์",
+        quota: "1 อัตรา",
+        type: "พนักงานประจำ",
+        urgent: true,
+        active: false,
+        requirements:
+          "มีประสบการณ์ด้านการตลาดดิจิทัล คอนเทนต์ หรือออกแบบกราฟิก ระดับอาวุโส\nเข้าใจธุรกิจอาหารและเครื่องดื่มจะพิจารณาเป็นพิเศษ",
+      },
+      {
+        id: "job-hq-proj",
+        group: "hq",
+        title: "เจ้าหน้าที่ประสานงานฝ่ายโครงการ",
+        branch: "สำนักงานใหญ่",
+        salary: "ตามประสบการณ์",
+        quota: "1 อัตรา",
+        type: "พนักงานประจำ",
+        urgent: true,
+        active: false,
+        requirements:
+          "ประสานงานเปิดสาขาใหม่ ติดตามแผนงานและผู้รับเหมาได้อย่างละเอียดรอบคอบ",
+      },
+      {
+        id: "job-hq-train",
+        group: "hq",
+        title: "ผู้จัดการฝึกอบรม",
+        branch: "สำนักงานใหญ่",
+        salary: "ตามประสบการณ์",
+        quota: "1 อัตรา",
+        type: "พนักงานประจำ",
+        urgent: false,
+        active: false,
+        requirements:
+          "วางแผนหลักสูตรและจัดอบรมมาตรฐานการบริการและการทำงานของพนักงานหน้าร้าน",
+      },
+      {
+        id: "job-hq-rd",
+        group: "hq",
+        title: "เชฟพัฒนาสูตรอาหาร (R&D)",
+        branch: "สำนักงานใหญ่",
+        salary: "ตามประสบการณ์",
+        quota: "1 อัตรา",
+        type: "พนักงานประจำ",
+        urgent: false,
+        active: false,
+        requirements:
+          "มีประสบการณ์เชฟทำอาหารและพัฒนาสูตรเมนู (R&D) สามารถทำอาหารแนวบุฟเฟ่ต์ได้",
+      },
+      {
+        id: "job-hq-wh",
+        group: "hq",
+        title: "เจ้าหน้าที่ฝ่ายธุรการคลังสินค้า",
+        branch: "โรงงานสมุทรปราการ",
+        salary: "ตามประสบการณ์",
+        quota: "1 อัตรา",
+        type: "พนักงานประจำ",
+        urgent: true,
+        active: false,
+        requirements:
+          "ดูแลเอกสารรับ-จ่ายสินค้า สต็อก และประสานงานจัดส่งเข้าสาขาอย่างแม่นยำ",
+      },
+      // --- แปดริ้วสุกี้ ---
+      {
+        id: "job-suki-service",
+        group: "suki",
+        title: "พนักงานบริการ (แปดริ้วสุกี้)",
+        branch: "ฉะเชิงเทรา",
+        salary: "ตามโครงสร้างบริษัท",
+        quota: "2 อัตรา",
+        type: "พนักงานประจำ",
+        urgent: true,
+        active: false,
+        requirements:
+          "ประจำร้านแปดริ้วสุกี้ สาขาฉะเชิงเทรา\nรักงานบริการ ยิ้มแย้มแจ่มใส มีสอนงานให้",
+      },
+      {
+        id: "job-suki-asst2",
+        group: "suki",
+        title: "ผู้ช่วยผู้จัดการร้าน ระดับ 2 (แปดริ้วสุกี้)",
+        branch: "หลังเซ็นทรัลบางนา",
+        salary: "ตามประสบการณ์",
+        quota: "1 อัตรา",
+        type: "พนักงานประจำ",
+        urgent: true,
+        active: false,
+        requirements:
+          "ประจำร้านแปดริ้วสุกี้ สาขาหลังเซ็นทรัลบางนา\nดูแลการดำเนินงานหน้าร้านและทีมพนักงานได้",
+      },
+      {
+        id: "job-suki-hot",
+        group: "suki",
+        title: "พนักงานครัว — ครัวร้อน (แปดริ้วสุกี้)",
+        branch: "หลังเซ็นทรัลบางนา",
+        salary: "ตามโครงสร้างบริษัท",
+        quota: "1 อัตรา",
+        type: "พนักงานประจำ",
+        urgent: true,
+        active: false,
+        requirements:
+          "ประจำร้านแปดริ้วสุกี้ สาขาหลังเซ็นทรัลบางนา\nรักการทำอาหาร ขยัน รักษาความสะอาด",
       },
     ],
   };
@@ -198,6 +375,7 @@
 
     // Backup
     inpBranches: document.getElementById("inp-branches"),
+    fileImportCsv: document.getElementById("file-import-csv"),
     btnExportJson: document.getElementById("btn-export-json"),
     fileImportJson: document.getElementById("file-import-json"),
     btnResetDemo: document.getElementById("btn-reset-demo"),
@@ -231,38 +409,12 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
-  function mergeV1IntoState(baseState, legacy) {
-    if (!legacy || typeof legacy !== "object") return baseState;
-    const merged = deepClone(baseState);
-    if (Array.isArray(legacy.jobs) && legacy.jobs.length > 0) {
-      merged.jobs = legacy.jobs;
-    }
-    if (Array.isArray(legacy.branches) && legacy.branches.length > 0) {
-      merged.branches = legacy.branches;
-    }
-    if (legacy.format) merged.format = legacy.format;
-    if (legacy.mode) merged.mode = legacy.mode;
-    if (legacy.spotlightJobId) merged.spotlightJobId = legacy.spotlightJobId;
-    if (legacy.content && typeof legacy.content === "object") {
-      merged.content = { ...merged.content, ...legacy.content };
-    }
-    if (legacy.brand && typeof legacy.brand === "object") {
-      if (legacy.brand.logoDataUrl) merged.brand.logoDataUrl = legacy.brand.logoDataUrl;
-      if (legacy.brand.orgName) merged.brand.orgName = legacy.brand.orgName;
-      if (typeof legacy.brand.logoPill === "boolean") merged.brand.logoPill = legacy.brand.logoPill;
-    }
-    merged._migratedV1Full = true;
-    return merged;
-  }
-
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      const legacyRaw = localStorage.getItem(LEGACY_KEY);
-
       if (raw) {
         const parsed = JSON.parse(raw);
-        let current = {
+        return {
           ...deepClone(DEFAULT_STATE),
           ...parsed,
           brand: { ...DEFAULT_STATE.brand, ...(parsed.brand || {}) },
@@ -270,24 +422,28 @@
           branches: Array.isArray(parsed.branches) ? parsed.branches : deepClone(DEFAULT_STATE.branches),
           jobs: Array.isArray(parsed.jobs) ? parsed.jobs : deepClone(DEFAULT_STATE.jobs),
         };
-
-        // Recover full v1 user edits if v2 was initialized before full migration was added
-        if (legacyRaw && !parsed._migratedV1Full) {
-          current = mergeV1IntoState(current, JSON.parse(legacyRaw));
-          restoredFromV1 = true;
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
-          } catch (_) {}
-        }
-        return current;
       }
 
-      if (legacyRaw) {
-        const migrated = mergeV1IntoState(DEFAULT_STATE, JSON.parse(legacyRaw));
-        restoredFromV1 = true;
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-        } catch (_) {}
+      // Preserve user's custom logo & contact info from earlier version while loading real open positions
+      for (const oldKey of LEGACY_KEYS) {
+        const oldRaw = localStorage.getItem(oldKey);
+        if (!oldRaw) continue;
+        const old = JSON.parse(oldRaw);
+        const migrated = deepClone(DEFAULT_STATE);
+        if (old && old.brand && old.brand.logoDataUrl) {
+          migrated.brand.logoDataUrl = old.brand.logoDataUrl;
+        }
+        if (old && old.content) {
+          if (old.content.phone && old.content.phone !== "08X-XXX-XXXX (ฝ่ายบุคคล)") {
+            migrated.content.phone = old.content.phone;
+          }
+          if (old.content.line && old.content.line !== "@zaabelihr") {
+            migrated.content.line = old.content.line;
+          }
+          if (old.content.contactNote) {
+            migrated.content.contactNote = old.content.contactNote;
+          }
+        }
         return migrated;
       }
 
@@ -772,6 +928,158 @@
     }
   }
 
+  /* ---------- HR Center Requisition CSV Importer ---------- */
+  function parseCsvRows(text) {
+    const rows = [];
+    let row = [];
+    let cell = "";
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"' && text[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          cell += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ",") {
+        row.push(cell.trim());
+        cell = "";
+      } else if (ch === "\n") {
+        row.push(cell.trim());
+        rows.push(row);
+        row = [];
+        cell = "";
+      } else if (ch !== "\r") {
+        cell += ch;
+      }
+    }
+    if (cell.length > 0 || row.length > 0) {
+      row.push(cell.trim());
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function importHrCenterCsv(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const rows = parseCsvRows(String(reader.result || ""));
+        const headerIdx = rows.findIndex(
+          (r) => r.includes("เลขที่ใบขอ") && r.includes("ชื่อตำแหน่ง") && r.includes("สถานะ")
+        );
+        if (headerIdx === -1) {
+          showToast("ไม่พบตารางใบขอเปิดรับคนในไฟล์ CSV นี้");
+          return;
+        }
+
+        const header = rows[headerIdx];
+        const col = (name) => header.indexOf(name);
+        const iBrand = col("แบรนด์");
+        const iBranch = col("ชื่อสาขา");
+        const iTitle = col("ชื่อตำแหน่ง");
+        const iStation = col("สถานีงาน");
+        const iUrgent = col("ความเร่งด่วน");
+        const iStatus = col("สถานะ");
+        const iGap = col("ยังขาด (คน)");
+        const iReq = col("จำนวนขอ (คน)");
+
+        const grouped = new Map();
+        const branchSet = new Set(state.branches || []);
+
+        for (let r = headerIdx + 1; r < rows.length; r++) {
+          const line = rows[r];
+          if (!line || line.length < 6) continue;
+          const status = (line[iStatus] || "").trim();
+          if (status !== "เปิดรับสมัครอยู่") continue;
+
+          const brand = (line[iBrand] || "").trim();
+          const branch = (line[iBranch] || "").trim();
+          const rawTitle = (line[iTitle] || "").trim();
+          const station = iStation >= 0 ? (line[iStation] || "").trim() : "";
+          const urgent = (line[iUrgent] || "").includes("ด่วน");
+          const gap = parseInt(line[iGap] || line[iReq] || "1", 10) || 1;
+
+          if (!rawTitle) continue;
+          if (branch) branchSet.add(branch);
+
+          const groupKey = brand.includes("แปดริ้ว") ? "suki" : brand === "Back Office" ? "hq" : "store";
+          const displayTitle = station
+            ? `${rawTitle} (${station})`
+            : groupKey === "suki"
+            ? `${rawTitle} (แปดริ้วสุกี้)`
+            : rawTitle;
+          const mapKey = `${groupKey}::${displayTitle}`;
+
+          if (!grouped.has(mapKey)) {
+            grouped.set(mapKey, {
+              group: groupKey,
+              title: displayTitle,
+              branches: new Map(),
+              total: 0,
+              urgent: false,
+            });
+          }
+          const entry = grouped.get(mapKey);
+          entry.total += gap;
+          if (urgent) entry.urgent = true;
+          if (branch) {
+            entry.branches.set(branch, (entry.branches.get(branch) || 0) + gap);
+          }
+        }
+
+        if (grouped.size === 0) {
+          showToast("ไม่พบรายการสถานะ 'เปิดรับสมัครอยู่' ในไฟล์ CSV");
+          return;
+        }
+
+        const importedJobs = Array.from(grouped.values())
+          .sort((a, b) => b.total - a.total)
+          .map((item, idx) => {
+            const branchNames = Array.from(item.branches.keys());
+            const branchSummary =
+              branchNames.length <= 3
+                ? branchNames.join(", ")
+                : `${branchNames.length} สาขา (${branchNames.slice(0, 3).join(", ")} ฯลฯ)`;
+            const branchDetail = Array.from(item.branches.entries())
+              .map(([b, n]) => `${b} (${n})`)
+              .join(", ");
+            return {
+              id: `csv-${Date.now().toString(36)}-${idx}`,
+              group: item.group,
+              title: item.title,
+              branch: branchSummary,
+              salary: "ตามโครงสร้างบริษัท",
+              quota: `${item.total} อัตรา`,
+              type: "พนักงานประจำ",
+              urgent: item.urgent,
+              active: item.group === "store" && idx < 6,
+              requirements: `สาขาที่เปิดรับ: ${branchDetail}`,
+            };
+          });
+
+        state.jobs = importedJobs;
+        state.branches = Array.from(branchSet);
+        state.spotlightJobId = importedJobs[0].id;
+        saveState();
+        syncFormInputs();
+        scheduleRender();
+        showToast(`นำเข้า ${importedJobs.length} ตำแหน่งที่เปิดรับอยู่จาก CSV เรียบร้อยแล้ว`);
+      } catch (_) {
+        showToast("ไม่สามารถอ่านไฟล์ CSV ได้ กรุณาตรวจสอบไฟล์อีกครั้ง");
+      }
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
   /* ---------- Backup JSON Import/Export ---------- */
   function exportJsonBackup() {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -869,15 +1177,41 @@
     // Quick Add
     el.qaForm.addEventListener("submit", addJobFromQuickForm);
 
-    // Search & Bulk buttons
+    // Search & Group Preset buttons
     el.jobSearch.addEventListener("input", renderJobList);
 
-    document.getElementById("btn-select-all").addEventListener("click", () => {
-      state.jobs.forEach((j) => (j.active = true));
+    const selectByGroup = (groupName, label) => {
+      let count = 0;
+      state.jobs.forEach((j) => {
+        const match = (j.group || "store") === groupName;
+        j.active = match;
+        if (match) count++;
+      });
       saveState();
       renderJobList();
       scheduleRender();
+      showToast(`เลือกแสดงกลุ่ม "${label}" (${count} ตำแหน่ง)`);
+    };
+
+    document.getElementById("btn-preset-store").addEventListener("click", () => {
+      // Select top 6 active storefront roles cleanly for balanced poster
+      let chosen = 0;
+      state.jobs.forEach((j) => {
+        if ((j.group || "store") === "store" && chosen < 6) {
+          j.active = true;
+          chosen++;
+        } else {
+          j.active = false;
+        }
+      });
+      saveState();
+      renderJobList();
+      scheduleRender();
+      showToast(`เลือกแสดงตำแหน่งหน้าร้าน แซ่บอีลี่ (${chosen} ตำแหน่งหลัก)`);
     });
+
+    document.getElementById("btn-preset-hq").addEventListener("click", () => selectByGroup("hq", "สำนักงานใหญ่"));
+    document.getElementById("btn-preset-suki").addEventListener("click", () => selectByGroup("suki", "แปดริ้วสุกี้"));
 
     document.getElementById("btn-select-urgent").addEventListener("click", () => {
       state.jobs.forEach((j) => (j.active = Boolean(j.urgent)));
@@ -1088,7 +1422,11 @@
       renderBranchDatalist();
     });
 
-    // Backup & Reset
+    // Backup, CSV Import & Reset
+    el.fileImportCsv.addEventListener("change", (e) => {
+      importHrCenterCsv(e.target.files[0]);
+      e.target.value = "";
+    });
     el.btnExportJson.addEventListener("click", exportJsonBackup);
     el.fileImportJson.addEventListener("change", (e) => {
       importJsonBackup(e.target.files[0]);
