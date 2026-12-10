@@ -714,6 +714,13 @@
     return `อัปเดต ${d} ${m} ${y}`;
   }
 
+  function pickBenefitCols(count) {
+    if (count <= 3) return Math.max(1, count);
+    if (count <= 6 || count === 9) return 3;
+    if (count <= 16) return 4;
+    return 5;
+  }
+
   /* ---------- Main Render Function ---------- */
   function renderPoster(canvas, state, assets = {}, options = {}) {
     const fmt = FORMATS[options.format || state.format] || FORMATS.fb45;
@@ -769,11 +776,11 @@
       .map((s) => s.trim())
       .filter(Boolean);
     const showBenefits = Boolean(state.content.showBenefits) && benefitsList.length > 0;
-    const benCols = benefitsList.length <= 3 ? Math.max(1, benefitsList.length) : benefitsList.length <= 6 ? 3 : 4;
+    const benCols = pickBenefitCols(benefitsList.length);
     const benRows = Math.ceil(benefitsList.length / benCols);
-    const benRowStep = benRows <= 2 ? (isSquare ? 32 : 36) : benRows === 3 ? (isSquare ? 26 : 30) : (isSquare ? 22 : 25);
+    const benRowStep = benRows <= 2 ? (isSquare ? 34 : 38) : benRows === 3 ? (isSquare ? 30 : 34) : (isSquare ? 24 : 28);
     const benefitsH = showBenefits
-      ? Math.min(Math.round(H * 0.24), Math.round((52 + benRows * benRowStep) * U))
+      ? Math.min(Math.round(H * 0.26), Math.round((54 + benRows * benRowStep) * U))
       : 0;
 
     const sectionGap = Math.round((isSquare ? 16 : 22) * U);
@@ -1926,7 +1933,7 @@
     ctx.fillText("สวัสดิการพนักงาน", x + padX, titleY);
     ctx.restore();
 
-    const cols = benefits.length <= 3 ? Math.max(1, benefits.length) : benefits.length <= 6 ? 3 : 4;
+    const cols = pickBenefitCols(benefits.length);
     const rows = Math.ceil(benefits.length / cols);
     const gridTop = titleY + 18 * U;
     const gridH = Math.max(24 * U, y + h - padY - gridTop);
@@ -2143,14 +2150,7 @@
       .map((s) => s.trim())
       .filter(Boolean);
     const showBenefits = Boolean(state.content.showBenefits) && benefitsList.length > 0;
-    const benefitsCols =
-      benefitsList.length <= 3
-        ? Math.max(1, benefitsList.length)
-        : benefitsList.length <= 6
-        ? 3
-        : benefitsList.length <= 16
-        ? 4
-        : 5;
+    const benefitsCols = pickBenefitCols(benefitsList.length);
     const benefitsRows = Math.ceil(benefitsList.length / Math.max(1, benefitsCols));
     const idealRowH =
       benefitsRows === 1
@@ -2163,13 +2163,13 @@
           : 54
         : benefitsRows === 3
         ? isSquare
-          ? 40
-          : 46
+          ? 42
+          : 48
         : isSquare
-        ? 32
-        : 38;
+        ? 34
+        : 40;
     const benefitsCardH = showBenefits
-      ? Math.min(Math.round(H * 0.25), Math.round((benefitsRows * idealRowH + 26) * U))
+      ? Math.min(Math.round(H * 0.27), Math.round((benefitsRows * idealRowH + 26) * U))
       : 0;
     const benefitsTabH = showBenefits ? Math.round(28 * U) : 0;
 
