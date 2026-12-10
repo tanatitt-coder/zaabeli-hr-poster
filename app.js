@@ -504,18 +504,66 @@
     });
   }
 
+  // Auto-trim empty transparent or white padding around uploaded logo images so they render big and crisp
+  function trimLogoPadding(img) {
+    if (!img || !img.naturalWidth || !img.naturalHeight) return img;
+    try {
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      const data = ctx.getImageData(0, 0, w, h).data;
+
+      // Detect whether corners are transparent or white background
+      const cornerAlpha = data[3];
+      const isWhiteBg = cornerAlpha > 240 && data[0] > 242 && data[1] > 242 && data[2] > 242;
+
+      let minX = w, minY = h, maxX = -1, maxY = -1;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const a = data[i + 3];
+          const isEmpty = a < 16 || (isWhiteBg && data[i] > 245 && data[i + 1] > 245 && data[i + 2] > 245);
+          if (!isEmpty) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (maxX <= minX || maxY <= minY) return img;
+      const cropW = maxX - minX + 1;
+      const cropH = maxY - minY + 1;
+      // Only crop if there's meaningful wasted padding (>6%)
+      if (cropW > w * 0.94 && cropH > h * 0.94) return img;
+
+      const out = document.createElement("canvas");
+      out.width = cropW;
+      out.height = cropH;
+      out.getContext("2d").drawImage(c, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+      return out;
+    } catch (_) {
+      return img;
+    }
+  }
+
   async function syncAssetsFromState() {
     // Official QR Code is permanently locked to window.ZAABELI_OFFICIAL_QR
     const officialQrUrl = window.ZAABELI_OFFICIAL_QR || "";
     const heroSourceUrl = state.brand.heroDataUrl || window.ZAABELI_DEFAULT_HERO || "";
 
-    const [logoImg, qrImg, heroImg] = await Promise.all([
+    const [rawLogoImg, qrImg, heroImg] = await Promise.all([
       loadImageFromDataUrl(state.brand.logoDataUrl),
       loadImageFromDataUrl(officialQrUrl),
       loadImageFromDataUrl(heroSourceUrl),
     ]);
 
-    loadedAssets.logoImg = logoImg;
+    loadedAssets.logoImg = rawLogoImg ? trimLogoPadding(rawLogoImg) : null;
     loadedAssets.qrImg = qrImg;
     loadedAssets.heroImg = heroImg;
 

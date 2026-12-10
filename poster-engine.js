@@ -948,16 +948,18 @@
     }
 
     // Top Identity Row (Logo Box on Left, Full Thai Date on Right)
-    const topRowY = Math.round((tokens.headerStyle === "zaab-blue" ? 28 : 24) * U);
-    const logoBoxH = Math.round((isSquare ? 58 : 66) * U);
+    const topRowY = Math.round((tokens.headerStyle === "zaab-blue" ? 20 : 18) * U);
+    const logoBoxH = Math.round((isSquare ? 78 : 90) * U);
     let leftCursorX = padX;
 
     if (assets.logoImg) {
-      const maxLogoW = Math.round(215 * U);
-      const maxLogoH = logoBoxH - 10 * U;
-      const ratio = Math.min(maxLogoW / assets.logoImg.naturalWidth, maxLogoH / assets.logoImg.naturalHeight);
-      const lw = assets.logoImg.naturalWidth * ratio;
-      const lh = assets.logoImg.naturalHeight * ratio;
+      const iw = assets.logoImg.naturalWidth || assets.logoImg.width;
+      const ih = assets.logoImg.naturalHeight || assets.logoImg.height;
+      const maxLogoW = Math.round(290 * U);
+      const maxLogoH = logoBoxH - 8 * U;
+      const ratio = Math.min(maxLogoW / iw, maxLogoH / ih);
+      const lw = iw * ratio;
+      const lh = ih * ratio;
 
       // Per ID Book: crisp flat white box (radius-none) on dark backgrounds
       if (state.brand.logoPill && tokens.headerStyle !== "zaab-blue") {
@@ -2123,9 +2125,9 @@
         ? state.jobs.find((j) => j.id === state.spotlightJobId) || activeJobs[0] || state.jobs[0] || null
         : activeJobs[0] || null;
 
-    // 2. Section Heights
+    // 2. Section Heights (generous header room for big bold logo + ribbon + title)
     const headerH = Math.round(
-      isSquare ? H * 0.275 : isStory ? H * 0.235 : isA4 ? H * 0.265 : H * 0.28
+      isSquare ? H * 0.295 : isStory ? H * 0.25 : isA4 ? H * 0.285 : H * 0.305
     );
     const footerH = Math.round(
       isSquare ? H * 0.135 : isStory ? H * 0.112 : isA4 ? H * 0.118 : H * 0.128
@@ -2172,35 +2174,42 @@
       ctx.restore();
     }
 
-    // Logo top-left (direct on ivory — super clean!)
-    const logoTop = Math.round(24 * U);
-    const maxLogoH = Math.round((isSquare ? 60 : 72) * U);
+    // Logo top-left (large, commanding brand presence matching agency reference!)
+    const logoTop = Math.round(18 * U);
+    const maxLogoH = Math.round((isSquare ? 102 : 122) * U);
     let heroCurY = logoTop;
 
     if (assets.logoImg) {
-      const maxLogoW = Math.round(220 * U);
-      const ratio = Math.min(maxLogoW / assets.logoImg.naturalWidth, maxLogoH / assets.logoImg.naturalHeight);
-      const lw = assets.logoImg.naturalWidth * ratio;
-      const lh = assets.logoImg.naturalHeight * ratio;
+      const iw = assets.logoImg.naturalWidth || assets.logoImg.width;
+      const ih = assets.logoImg.naturalHeight || assets.logoImg.height;
+      const maxLogoW = Math.round((isSquare ? 310 : 350) * U);
+      const ratio = Math.min(maxLogoW / iw, maxLogoH / ih);
+      const lw = iw * ratio;
+      const lh = ih * ratio;
       ctx.drawImage(assets.logoImg, padX, logoTop, lw, lh);
-      heroCurY = logoTop + lh + 14 * U;
+      heroCurY = logoTop + lh + Math.round((isSquare ? 10 : 14) * U);
     } else {
-      // Built-in crisp ZAAB ELI Red + Blue emblem directly on ivory
+      // Built-in bold ZAAB ELI Red + Blue emblem directly on ivory
       ctx.save();
-      drawChiliMark(ctx, padX + 18 * U, logoTop + 26 * U, 34 * U, BRAND.red500, BRAND.lime, 0);
-      ctx.font = `800 ${Math.round(34 * U)}px ${FONT_DISPLAY}`;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
+      const chiliS = Math.round((isSquare ? 48 : 56) * U);
+      const wordSize = Math.round((isSquare ? 48 : 56) * U);
+      ctx.font = `700 ${Math.round((isSquare ? 16 : 18) * U)}px ${FONT_EN}`;
       ctx.fillStyle = BRAND.red500;
-      ctx.fillText("แซ่บ", padX + 42 * U, logoTop + 28 * U);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText("ZAAB ELI", padX, logoTop + 2 * U);
+      drawChiliMark(ctx, padX + 114 * U, logoTop + 14 * U, chiliS, BRAND.red500, BRAND.lime, -0.15);
+
+      ctx.font = `800 ${wordSize}px ${FONT_DISPLAY}`;
+      ctx.textBaseline = "top";
+      const wordY = logoTop + Math.round((isSquare ? 24 : 28) * U);
+      ctx.fillStyle = BRAND.red500;
+      ctx.fillText("แซ่บ", padX, wordY);
       const wZaab = ctx.measureText("แซ่บ").width;
       ctx.fillStyle = BRAND.blue500;
-      ctx.fillText("อีลี่", padX + 42 * U + wZaab, logoTop + 28 * U);
-      ctx.font = `700 ${Math.round(13 * U)}px ${FONT_EN}`;
-      ctx.fillStyle = NAVY;
-      ctx.fillText("ZAAB ELI · บริษัท อีซิลี่ จำกัด", padX + 43 * U, logoTop + 54 * U);
+      ctx.fillText("อีลี่", padX + wZaab, wordY);
       ctx.restore();
-      heroCurY = logoTop + 68 * U;
+      heroCurY = logoTop + Math.round((isSquare ? 88 : 102) * U);
     }
 
     // Optional Full Thai Date pill top-right
@@ -2237,8 +2246,8 @@
     ctx.font = `700 ${ribbonFont}px ${FONT_DISPLAY}`;
     const ribbonTextW = ctx.measureText(ribbonText).width;
     const ribbonW = Math.min(W * 0.56, padX + ribbonTextW + 52 * U);
-    const ribbonH = Math.round((isSquare ? 42 : 48) * U);
-    const slant = Math.round(16 * U);
+    const ribbonH = Math.round((isSquare ? 38 : 44) * U);
+    const slant = Math.round(15 * U);
 
     ctx.fillStyle = isSingleView && singleJob && !singleJob.urgent ? NAVY : CRIMSON;
     ctx.beginPath();
@@ -2255,13 +2264,13 @@
     ctx.fillText(ribbonText, padX, heroCurY + ribbonH / 2 + 1 * U);
     ctx.restore();
 
-    heroCurY += ribbonH + Math.round((isSquare ? 14 : 18) * U);
+    heroCurY += ribbonH + Math.round((isSquare ? 10 : 12) * U);
 
     // Hero Big Navy Title + Red Subtitle + Soft Cream Pill
     const heroTextMaxW = showHero ? Math.round(W * 0.56) : contentW;
 
     if (isSingleView && singleJob) {
-      const titleFont = Math.round((isSquare ? 46 : 54) * U);
+      const titleFont = Math.round((isSquare ? 42 : 50) * U);
       ctx.save();
       ctx.font = `800 ${titleFont}px ${FONT_DISPLAY}`;
       const titleLines = wrapText(ctx, singleJob.title || "เปิดรับสมัครงาน", heroTextMaxW, 2);
