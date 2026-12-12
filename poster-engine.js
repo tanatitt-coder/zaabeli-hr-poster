@@ -434,6 +434,132 @@
     ctx.restore();
   }
 
+  function drawUrgentBoltIcon(ctx, cx, cy, size, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    const s = size * 0.45;
+    ctx.beginPath();
+    ctx.moveTo(cx + s * 0.15, cy - s);
+    ctx.lineTo(cx - s * 0.65, cy + s * 0.08);
+    ctx.lineTo(cx - s * 0.04, cy + s * 0.08);
+    ctx.lineTo(cx - s * 0.22, cy + s);
+    ctx.lineTo(cx + s * 0.65, cy - s * 0.1);
+    ctx.lineTo(cx + s * 0.05, cy - s * 0.1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBahtCoinIcon(ctx, cx, cy, size, ringColor, textColor) {
+    ctx.save();
+    const r = size * 0.44;
+    ctx.fillStyle = ringColor;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = textColor;
+    ctx.font = `800 ${Math.round(r * 1.25)}px ${FONT_BODY}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("฿", cx, cy + r * 0.06);
+    ctx.restore();
+  }
+
+  function drawDotGridDecor(ctx, x, y, cols, rows, gap, dotR, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        ctx.beginPath();
+        ctx.arc(x + c * gap, y + r * gap, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawUrgentPill(ctx, text, x, y, fontSize, padX, padY, bgColor, textColor) {
+    ctx.save();
+    ctx.font = `700 ${fontSize}px ${FONT_BODY}`;
+    const iconS = fontSize * 0.92;
+    const textW = ctx.measureText(text).width;
+    const pillW = padX * 2 + iconS + 4 + textW;
+    const pillH = fontSize + padY * 2;
+
+    // Vibrant gradient with subtle glow shadow
+    const grad = ctx.createLinearGradient(x, y, x + pillW, y + pillH);
+    grad.addColorStop(0, "#EF233C");
+    grad.addColorStop(1, bgColor || "#B4242E");
+
+    ctx.shadowColor = "rgba(220, 38, 38, 0.32)";
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 2;
+    fillRoundRect(ctx, x, y, pillW, pillH, pillH / 2, grad);
+    ctx.shadowColor = "transparent";
+
+    drawUrgentBoltIcon(ctx, x + padX + iconS * 0.42, y + pillH / 2, iconS, "#FDE047");
+
+    ctx.fillStyle = textColor || "#FFFFFF";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, x + padX + iconS + 3, y + pillH / 2 + fontSize * 0.03);
+    ctx.restore();
+
+    return { width: pillW, height: pillH };
+  }
+
+  function drawSalaryBadge(ctx, text, x, y, w, h, fontSize, minFontSize, bgColor, textColor, isVibrant) {
+    ctx.save();
+    const r = Math.min(8, h * 0.22);
+    if (isVibrant) {
+      const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+      grad.addColorStop(0, "#D9262E");
+      grad.addColorStop(1, "#9B1319");
+      ctx.shadowColor = "rgba(180, 36, 46, 0.24)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 3;
+      fillRoundRect(ctx, x, y, w, h, r, grad);
+      ctx.shadowColor = "transparent";
+      // Subtle warm gold top shimmer highlight
+      fillRoundRect(ctx, x + 1, y, w - 2, Math.max(2, h * 0.07), { tl: r, tr: r, br: 0, bl: 0 }, "rgba(251, 191, 36, 0.65)");
+    } else {
+      fillRoundRect(ctx, x, y, w, h, r, bgColor);
+    }
+
+    const coinS = Math.round(Math.min(h * 0.66, fontSize * 1.15));
+    const hasCoinRoom = w > coinS + 90;
+    if (hasCoinRoom) {
+      ctx.font = `700 ${fontSize}px ${FONT_BODY}`;
+      const textW = Math.min(w - coinS - 22, ctx.measureText(text).width);
+      const totalW = coinS + 7 + textW;
+      const startX = x + (w - totalW) / 2;
+      drawBahtCoinIcon(
+        ctx,
+        startX + coinS * 0.5,
+        y + h / 2,
+        coinS,
+        isVibrant ? "rgba(253, 224, 71, 0.95)" : rgba(textColor, 0.14),
+        isVibrant ? "#9B1319" : textColor
+      );
+      drawFittedSingleLine(
+        ctx,
+        text,
+        startX + coinS + 7,
+        y + h / 2 + 1,
+        w - (startX + coinS + 7 - x) - 10,
+        fontSize,
+        minFontSize,
+        700,
+        FONT_BODY,
+        textColor,
+        "left"
+      );
+    } else {
+      drawFittedSingleLine(ctx, text, x + w / 2, y + h / 2 + 1, w - 14, fontSize, minFontSize, 700, FONT_BODY, textColor, "center");
+    }
+    ctx.restore();
+  }
+
   function drawChatIcon(ctx, cx, cy, size, color) {
     ctx.save();
     const w = size * 0.84;
@@ -1326,13 +1452,13 @@
     }
   }
 
-  // Flat urban-chic card shell (radius-md 8px per DESIGN.md)
+  // Dimensional elevated card shell with crisp border & accent bar
   function drawCardShell(ctx, x, y, w, h, U, isUrgent, tokens) {
-    const r = Math.round(8 * U);
+    const r = Math.round((tokens.id === "zaab-agency" ? 14 : 10) * U);
     ctx.save();
-    ctx.shadowColor = tokens.cardShadow;
-    ctx.shadowBlur = 4 * U;
-    ctx.shadowOffsetY = 2 * U;
+    ctx.shadowColor = tokens.id === "zaab-agency" ? "rgba(16, 63, 107, 0.13)" : tokens.cardShadow;
+    ctx.shadowBlur = (tokens.id === "zaab-agency" ? 20 : 12) * U;
+    ctx.shadowOffsetY = (tokens.id === "zaab-agency" ? 6 : 4) * U;
     fillRoundRect(ctx, x, y, w, h, r, tokens.cardBg);
     ctx.restore();
 
@@ -1343,21 +1469,21 @@
       w,
       h,
       r,
-      isUrgent ? rgba(BRAND.red700, 0.55) : tokens.cardBorder,
-      isUrgent ? 2 * U : 1.5 * U
+      isUrgent ? rgba(BRAND.red700, 0.45) : tokens.cardBorder,
+      isUrgent ? 1.8 * U : 1.4 * U
     );
 
-    // Crisp left accent bar
-    const barW = Math.round(8 * U);
-    fillRoundRect(
-      ctx,
-      x,
-      y,
-      barW,
-      h,
-      { tl: r, tr: 0, br: 0, bl: r },
-      isUrgent ? BRAND.red700 : tokens.cardBar
-    );
+    // Crisp left vertical gradient accent bar
+    const barW = Math.round(9 * U);
+    const barGrad = ctx.createLinearGradient(x, y, x, y + h);
+    if (isUrgent) {
+      barGrad.addColorStop(0, "#EF233C");
+      barGrad.addColorStop(1, BRAND.red900);
+    } else {
+      barGrad.addColorStop(0, tokens.cardBar);
+      barGrad.addColorStop(1, mixColor(tokens.cardBar, "#000000", 0.25));
+    }
+    fillRoundRect(ctx, x, y, barW, h, { tl: r, tr: 0, br: 0, bl: r }, barGrad);
   }
 
   // 1-Column Horizontal Job Card
@@ -1378,24 +1504,23 @@
       rightColW = Math.min(w * 0.38, Math.max(170 * U, measured));
       ctx.restore();
 
-      const salH = Math.round((compact ? 40 : 46) * U);
+      const salH = Math.round((compact ? 42 : 48) * U);
       const salX = innerRight - rightColW;
       const hasQuota = Boolean((job.quota || "").trim());
       const salY = hasQuota ? y + h * 0.5 - salH * 0.68 : y + (h - salH) / 2;
 
-      fillRoundRect(ctx, salX, salY, rightColW, salH, 4 * U, tokens.salaryBg);
-      drawFittedSingleLine(
+      drawSalaryBadge(
         ctx,
         job.salary.trim(),
-        salX + rightColW / 2,
-        salY + salH / 2 + 1 * U,
-        rightColW - 18 * U,
+        salX,
+        salY,
+        rightColW,
+        salH,
         salFont,
-        Math.round(16 * U),
-        700,
-        FONT_BODY,
+        Math.round(15 * U),
+        tokens.salaryBg,
         tokens.salaryText,
-        "center"
+        tokens.id === "zaab-agency"
       );
 
       if (hasQuota) {
@@ -1437,18 +1562,16 @@
     let badgeOffset = 0;
     const badgeFont = Math.round((compact ? 15 : 17) * U);
     if (job.urgent) {
-      const b = drawPill(
+      const b = drawUrgentPill(
         ctx,
         "รับด่วน",
         innerX,
         titleY - (badgeFont + 10 * U) / 2,
         badgeFont,
-        12 * U,
+        11 * U,
         5 * U,
         tokens.urgentBg,
-        tokens.urgentText,
-        null,
-        700
+        tokens.urgentText
       );
       badgeOffset += b.width + 10 * U;
     }
@@ -1545,7 +1668,7 @@
         let bx = innerX;
 
         if (job.urgent) {
-          const b = drawPill(ctx, "รับด่วน", bx, curY, bFont, 10 * U, pillPadY, tokens.urgentBg, tokens.urgentText, null, 700);
+          const b = drawUrgentPill(ctx, "รับด่วน", bx, curY, bFont, 9 * U, pillPadY, tokens.urgentBg, tokens.urgentText);
           bx += b.width + 7 * U;
         }
         if ((job.type || "").trim()) {
@@ -1553,35 +1676,45 @@
           bx += b.width + 7 * U;
         }
         if ((job.quota || "").trim() && bx + 65 * U < innerX + innerW) {
+          const qText = `รับ ${job.quota.trim()}`;
           ctx.save();
-          ctx.font = `600 ${bFont}px ${FONT_BODY}`;
-          ctx.fillStyle = tokens.metaText;
-          ctx.textAlign = "right";
-          ctx.textBaseline = "middle";
-          ctx.fillText(`รับ ${job.quota.trim()}`, innerX + innerW, curY + pillH / 2);
+          ctx.font = `700 ${bFont}px ${FONT_BODY}`;
+          const qw = ctx.measureText(qText).width + 16 * U;
           ctx.restore();
+          drawPill(
+            ctx,
+            qText,
+            innerX + innerW - qw,
+            curY,
+            bFont,
+            8 * U,
+            pillPadY,
+            tokens.id === "zaab-charcoal" ? "rgba(190,217,226,0.14)" : rgba(BRAND.blue900, 0.08),
+            tokens.id === "zaab-charcoal" ? BRAND.blue100 : BRAND.blue900,
+            null,
+            700
+          );
         }
         curY += pillH + Math.max(6 * U, innerH * 0.05);
       }
 
-      const salH = hasSalary ? Math.round(Math.min(36 * U, Math.max(26 * U, innerH * 0.24))) : 0;
+      const salH = hasSalary ? Math.round(Math.min(39 * U, Math.max(28 * U, innerH * 0.25))) : 0;
       const salY = innerTop + innerH - salH;
 
       if (hasSalary) {
-        const salFont = Math.round(Math.min(20 * U, salH * 0.58));
-        fillRoundRect(ctx, innerX, salY, innerW, salH, 4 * U, tokens.salaryBg);
-        drawFittedSingleLine(
+        const salFont = Math.round(Math.min(20 * U, salH * 0.56));
+        drawSalaryBadge(
           ctx,
           job.salary.trim(),
-          innerX + innerW / 2,
-          salY + salH / 2 + 1 * U,
-          innerW - 14 * U,
+          innerX,
+          salY,
+          innerW,
+          salH,
           salFont,
           Math.round(13 * U),
-          700,
-          FONT_BODY,
+          tokens.salaryBg,
           tokens.salaryText,
-          "center"
+          tokens.id === "zaab-agency"
         );
       }
 
@@ -1644,20 +1777,19 @@
       const salY = innerTop + innerH - salH;
 
       if (hasSalary) {
-        const salFont = Math.round(Math.min(17 * U, salH * 0.6));
-        fillRoundRect(ctx, innerX, salY, innerW, salH, 4 * U, tokens.salaryBg);
-        drawFittedSingleLine(
+        const salFont = Math.round(Math.min(17 * U, salH * 0.58));
+        drawSalaryBadge(
           ctx,
           job.salary.trim(),
-          innerX + innerW / 2,
-          salY + salH / 2 + 1 * U,
-          innerW - 12 * U,
+          innerX,
+          salY,
+          innerW,
+          salH,
           salFont,
           Math.round(12 * U),
-          700,
-          FONT_BODY,
+          tokens.salaryBg,
           tokens.salaryText,
-          "center"
+          tokens.id === "zaab-agency"
         );
       }
 
@@ -1669,7 +1801,7 @@
       if (job.urgent) {
         const bFont = Math.round(Math.min(13 * U, upperH * 0.24));
         const bH = bFont + 6 * U;
-        const b = drawPill(ctx, "ด่วน", innerX, titleCenterY - bH / 2, bFont, 8 * U, 3 * U, tokens.urgentBg, tokens.urgentText, null, 700);
+        const b = drawUrgentPill(ctx, "ด่วน", innerX, titleCenterY - bH / 2, bFont, 7 * U, 3 * U, tokens.urgentBg, tokens.urgentText);
         titleX += b.width + 7 * U;
         titleW -= b.width + 7 * U;
       }
@@ -2125,9 +2257,47 @@
     const padX = Math.round(48 * U);
     const contentW = W - padX * 2;
 
-    // 1. Warm Ivory Paper Base
-    ctx.fillStyle = IVORY;
+    // 1. Layered Warm Ivory Paper Base + Soft Ambient Depth Lighting + Subtle Graphic Dot Accents
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, "#FDFBF7");
+    bgGrad.addColorStop(0.55, IVORY);
+    bgGrad.addColorStop(1, "#F1E9DC");
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
+
+    // Subtle ambient color washes (adds commercial warmth without clutter)
+    ctx.save();
+    const orb1 = ctx.createRadialGradient(W * 0.08, H * 0.48, 10, W * 0.08, H * 0.48, W * 0.46);
+    orb1.addColorStop(0, rgba(CRIMSON, 0.065));
+    orb1.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = orb1;
+    ctx.fillRect(0, 0, W, H);
+
+    const orb2 = ctx.createRadialGradient(W * 0.94, H * 0.72, 10, W * 0.94, H * 0.72, W * 0.42);
+    orb2.addColorStop(0, rgba(NAVY, 0.065));
+    orb2.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = orb2;
+    ctx.fillRect(0, 0, W, H);
+
+    // Compute hero header height up front so decorative margin patterns align cleanly
+    const headerH = Math.round(
+      isSquare ? H * 0.295 : isStory ? H * 0.25 : isA4 ? H * 0.285 : H * 0.305
+    );
+
+    // Subtle designer dot-grid accents along outer corners (never behind text)
+    if (state.brand.showPattern !== false) {
+      drawDotGridDecor(ctx, 14 * U, headerH + 28 * U, 2, 7, 14 * U, 2.2 * U, rgba(CRIMSON, 0.16));
+      drawDotGridDecor(ctx, W - 30 * U, headerH + 64 * U, 2, 7, 14 * U, 2.2 * U, rgba(NAVY, 0.16));
+    }
+    ctx.restore();
+
+    // Top thin brand accent bar (Crimson + Gold + Navy editorial trim)
+    ctx.fillStyle = CRIMSON;
+    ctx.fillRect(0, 0, W * 0.62, 7 * U);
+    ctx.fillStyle = "#F59E0B";
+    ctx.fillRect(W * 0.62, 0, W * 0.12, 7 * U);
+    ctx.fillStyle = NAVY;
+    ctx.fillRect(W * 0.74, 0, W * 0.26, 7 * U);
 
     // Determine single vs multi view
     const activeJobs = state.jobs.filter((j) => j.active);
@@ -2137,10 +2307,7 @@
         ? state.jobs.find((j) => j.id === state.spotlightJobId) || activeJobs[0] || state.jobs[0] || null
         : activeJobs[0] || null;
 
-    // 2. Section Heights (generous header room for big bold logo + ribbon + title)
-    const headerH = Math.round(
-      isSquare ? H * 0.295 : isStory ? H * 0.25 : isA4 ? H * 0.285 : H * 0.305
-    );
+    // 2. Remaining Section Heights
     const footerH = Math.round(
       isSquare ? H * 0.135 : isStory ? H * 0.112 : isA4 ? H * 0.118 : H * 0.128
     );
@@ -2192,12 +2359,20 @@
       ctx.fillRect(0, 0, W, headerH + 20 * U);
 
       // Gentle bottom fade into ivory canvas
-      const vFade = ctx.createLinearGradient(0, headerH - 46 * U, 0, headerH + 20 * U);
+      const vFade = ctx.createLinearGradient(0, headerH - 48 * U, 0, headerH + 20 * U);
       vFade.addColorStop(0, "rgba(247, 243, 236, 0)");
-      vFade.addColorStop(0.85, IVORY);
+      vFade.addColorStop(0.84, IVORY);
       vFade.addColorStop(1, IVORY);
       ctx.fillStyle = vFade;
-      ctx.fillRect(0, headerH - 46 * U, W, 66 * U);
+      ctx.fillRect(0, headerH - 48 * U, W, 68 * U);
+
+      // Subtle modern diagonal gold/crimson light accent framing the right edge
+      ctx.strokeStyle = rgba("#F59E0B", 0.35);
+      ctx.lineWidth = 3 * U;
+      ctx.beginPath();
+      ctx.moveTo(W - 12 * U, 14 * U);
+      ctx.lineTo(W - 12 * U, headerH - 36 * U);
+      ctx.stroke();
       ctx.restore();
     }
 
@@ -2262,21 +2437,35 @@
       );
     }
 
-    // Slanted Crimson Ribbon flush to left edge (signature reference poster detail!)
+    // Slanted Crimson Ribbon flush to left edge — vibrant gradient + gold trim + drop shadow
     const ribbonText = isSingleView
       ? singleJob && singleJob.urgent
         ? "รับสมัครด่วน!"
         : "เปิดรับสมัครงาน"
       : (state.content.kicker || "รับสมัครด่วน!").split("·")[0].trim() || "รับสมัครด่วน!";
     const ribbonFont = Math.round((isSquare ? 22 : 25) * U);
+    const isUrgentRibbon = !(isSingleView && singleJob && !singleJob.urgent);
     ctx.save();
     ctx.font = `700 ${ribbonFont}px ${FONT_DISPLAY}`;
     const ribbonTextW = ctx.measureText(ribbonText).width;
-    const ribbonW = Math.min(W * 0.56, padX + ribbonTextW + 52 * U);
+    const boltSpace = isUrgentRibbon ? Math.round(28 * U) : 0;
+    const ribbonW = Math.min(W * 0.58, padX + boltSpace + ribbonTextW + 52 * U);
     const ribbonH = Math.round((isSquare ? 38 : 44) * U);
     const slant = Math.round(15 * U);
 
-    ctx.fillStyle = isSingleView && singleJob && !singleJob.urgent ? NAVY : CRIMSON;
+    const ribGrad = ctx.createLinearGradient(0, heroCurY, ribbonW, heroCurY + ribbonH);
+    if (isUrgentRibbon) {
+      ribGrad.addColorStop(0, "#E61E2A");
+      ribGrad.addColorStop(1, "#A61118");
+    } else {
+      ribGrad.addColorStop(0, "#155793");
+      ribGrad.addColorStop(1, NAVY);
+    }
+
+    ctx.shadowColor = isUrgentRibbon ? "rgba(196, 30, 36, 0.34)" : "rgba(16, 63, 107, 0.28)";
+    ctx.shadowBlur = 14 * U;
+    ctx.shadowOffsetY = 4 * U;
+    ctx.fillStyle = ribGrad;
     ctx.beginPath();
     ctx.moveTo(0, heroCurY);
     ctx.lineTo(ribbonW, heroCurY);
@@ -2284,11 +2473,25 @@
     ctx.lineTo(0, heroCurY + ribbonH);
     ctx.closePath();
     ctx.fill();
+    ctx.shadowColor = "transparent";
+
+    // Crisp warm gold bottom highlight strip on urgent ribbon
+    if (isUrgentRibbon) {
+      ctx.fillStyle = "#FBBF24";
+      ctx.beginPath();
+      ctx.moveTo(0, heroCurY + ribbonH - 3.5 * U);
+      ctx.lineTo(ribbonW - slant + 1.5 * U, heroCurY + ribbonH - 3.5 * U);
+      ctx.lineTo(ribbonW - slant, heroCurY + ribbonH);
+      ctx.lineTo(0, heroCurY + ribbonH);
+      ctx.closePath();
+      ctx.fill();
+      drawUrgentBoltIcon(ctx, padX + 10 * U, heroCurY + ribbonH / 2, 22 * U, "#FDE047");
+    }
 
     ctx.fillStyle = "#FFFFFF";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(ribbonText, padX, heroCurY + ribbonH / 2 + 1 * U);
+    ctx.fillText(ribbonText, padX + boltSpace, heroCurY + ribbonH / 2 + 1 * U);
     ctx.restore();
 
     heroCurY += ribbonH + Math.round((isSquare ? 10 : 12) * U);
@@ -2475,8 +2678,12 @@
     const salColW = Math.round(w * 0.265);
     const whiteColW = Math.floor((w - salColW) / 3);
 
-    // Crimson Right Block (rounded right corners)
-    fillRoundRect(ctx, x + w - salColW, y, salColW, barH, { tl: 0, tr: barR, br: barR, bl: 0 }, CRIMSON);
+    // Crimson Right Block with rich gradient + warm gold shimmer top edge
+    const salGrad = ctx.createLinearGradient(x + w - salColW, y, x + w, y + barH);
+    salGrad.addColorStop(0, "#D9262E");
+    salGrad.addColorStop(1, "#9B1319");
+    fillRoundRect(ctx, x + w - salColW, y, salColW, barH, { tl: 0, tr: barR, br: barR, bl: 0 }, salGrad);
+    fillRoundRect(ctx, x + w - salColW, y, salColW, 4 * U, { tl: 0, tr: barR, br: 0, bl: 0 }, "#FBBF24");
 
     // Vertical hairline dividers between the 3 white columns
     ctx.save();
@@ -2491,21 +2698,30 @@
     });
     ctx.restore();
 
-    const iconY = y + Math.round(barH * 0.3);
-    const iconS = Math.round((isSquare ? 30 : 34) * U);
+    const iconY = y + Math.round(barH * 0.31);
+    const iconS = Math.round((isSquare ? 26 : 29) * U);
+    const badgeR = Math.round((isSquare ? 22 : 25) * U);
     const colFont = Math.round((isSquare ? 16 : 18) * U);
 
     const drawInfoCol = (colIdx, iconFn, text) => {
       const cx = x + whiteColW * colIdx + whiteColW / 2;
+      // Soft tinted circular badge behind icon for agency polish
+      ctx.save();
+      ctx.fillStyle = rgba(NAVY, 0.09);
+      ctx.beginPath();
+      ctx.arc(cx, iconY, badgeR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
       iconFn(ctx, cx, iconY, iconS, NAVY);
+
       ctx.save();
       ctx.font = `600 ${colFont}px ${FONT_BODY}`;
       const lines = wrapText(ctx, text, whiteColW - 22 * U, 2);
       ctx.fillStyle = INK;
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      const lineH = colFont * 1.28;
-      const startY = y + barH * 0.54 + (lines.length === 1 ? lineH * 0.22 : 0);
+      const lineH = colFont * 1.26;
+      const startY = y + barH * 0.57 + (lines.length === 1 ? lineH * 0.16 : 0);
       lines.forEach((ln, idx) => {
         ctx.fillText(ln, cx, startY + idx * lineH);
       });
@@ -2516,24 +2732,30 @@
     drawInfoCol(1, drawCalendarIcon, (job.schedule || "ทำงาน 6 วัน หยุด 1 วัน").trim());
     drawInfoCol(2, drawBriefcaseIcon, (job.type || "พนักงานประจำ").trim());
 
-    // Col 4: Crimson Salary Callout
+    // Col 4: Crimson Salary Callout with luminous circular coin badge
     const salCx = x + w - salColW / 2;
-    drawCoinsIcon(ctx, salCx, y + barH * 0.28, iconS, "#FFFFFF");
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
+    ctx.beginPath();
+    ctx.arc(salCx, y + barH * 0.29, badgeR * 0.92, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    drawCoinsIcon(ctx, salCx, y + barH * 0.29, iconS, "#FDE047");
     ctx.save();
     ctx.fillStyle = "rgba(255,255,255,0.92)";
-    ctx.font = `600 ${Math.round((isSquare ? 16 : 18) * U)}px ${FONT_BODY}`;
+    ctx.font = `600 ${Math.round((isSquare ? 15 : 17) * U)}px ${FONT_BODY}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("รายได้", salCx, y + barH * 0.56);
+    ctx.fillText("รายได้", salCx, y + barH * 0.58);
     ctx.restore();
 
     drawFittedSingleLine(
       ctx,
       (job.salary || "ตามตกลง").trim(),
       salCx,
-      y + barH * 0.79,
-      salColW - 20 * U,
-      Math.round((isSquare ? 22 : 26) * U),
+      y + barH * 0.81,
+      salColW - 18 * U,
+      Math.round((isSquare ? 23 : 27) * U),
       Math.round(14 * U),
       800,
       FONT_DISPLAY,
@@ -2583,14 +2805,18 @@
     const headH = Math.round((isSquare ? 46 : 52) * U);
 
     ctx.save();
-    ctx.shadowColor = "rgba(16, 63, 107, 0.1)";
-    ctx.shadowBlur = 16 * U;
-    ctx.shadowOffsetY = 5 * U;
+    ctx.shadowColor = "rgba(16, 63, 107, 0.13)";
+    ctx.shadowBlur = 20 * U;
+    ctx.shadowOffsetY = 6 * U;
     fillRoundRect(ctx, x, y, w, h, r, "#FFFFFF");
     ctx.restore();
+    strokeRoundRect(ctx, x, y, w, h, r, "rgba(16, 63, 107, 0.08)", 1.2 * U);
 
-    // Colored rounded top header bar
-    fillRoundRect(ctx, x, y, w, headH, { tl: r, tr: r, br: 0, bl: 0 }, headerColor);
+    // Rich gradient colored top header bar
+    const headGrad = ctx.createLinearGradient(x, y, x + w, y + headH);
+    headGrad.addColorStop(0, mixColor(headerColor, "#FFFFFF", 0.08));
+    headGrad.addColorStop(1, mixColor(headerColor, "#000000", 0.2));
+    fillRoundRect(ctx, x, y, w, headH, { tl: r, tr: r, br: 0, bl: 0 }, headGrad);
 
     ctx.save();
     ctx.fillStyle = "#FFFFFF";
@@ -2641,19 +2867,27 @@
     const tabY = y - tabH + 8 * U;
 
     ctx.save();
-    ctx.shadowColor = "rgba(16, 63, 107, 0.1)";
-    ctx.shadowBlur = 16 * U;
-    ctx.shadowOffsetY = 5 * U;
+    ctx.shadowColor = "rgba(16, 63, 107, 0.12)";
+    ctx.shadowBlur = 18 * U;
+    ctx.shadowOffsetY = 6 * U;
     fillRoundRect(ctx, x, y, w, h, r, "#FFFFFF");
     ctx.restore();
+    strokeRoundRect(ctx, x, y, w, h, r, "rgba(16, 63, 107, 0.08)", 1.2 * U);
 
-    fillRoundRect(ctx, x, tabY, tabW, tabH, { tl: 14 * U, tr: 14 * U, br: 14 * U, bl: 0 }, NAVY);
+    const tabGrad = ctx.createLinearGradient(x, tabY, x + tabW, tabY + tabH);
+    tabGrad.addColorStop(0, "#155793");
+    tabGrad.addColorStop(1, NAVY);
+    fillRoundRect(ctx, x, tabY, tabW, tabH, { tl: 14 * U, tr: 14 * U, br: 14 * U, bl: 0 }, tabGrad);
     ctx.save();
+    ctx.fillStyle = "#FBBF24";
+    ctx.beginPath();
+    ctx.arc(x + 24 * U, tabY + tabH / 2, 4.5 * U, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = "#FFFFFF";
     ctx.font = `700 ${Math.round(21 * U)}px ${FONT_DISPLAY}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("สวัสดิการ", x + tabW / 2, tabY + tabH / 2);
+    ctx.fillText("สวัสดิการ", x + tabW / 2 + 8 * U, tabY + tabH / 2);
     ctx.restore();
 
     const padX = Math.round(20 * U);
@@ -2661,7 +2895,8 @@
     const rows = Math.ceil(benefits.length / Math.max(1, cols));
     const colW = (w - padX * 2) / Math.max(1, cols);
     const rowH = Math.max(22 * U, (h - padY * 2) / Math.max(1, rows));
-    const iconS = Math.round(Math.min((rows === 1 ? 34 : 28) * U, rowH * 0.62));
+    const badgeD = Math.round(Math.min((rows === 1 ? 38 : 34) * U, rowH * 0.78));
+    const iconS = Math.round(badgeD * 0.64);
     const fontS = Math.round(Math.min((cols >= 5 ? 14 : cols >= 4 ? 15.5 : 18) * U, rowH * 0.42));
     const allowTwoLines = rowH >= 42 * U;
 
@@ -2671,10 +2906,17 @@
       const bx = x + padX + col * colW;
       const by = y + padY + row * rowH + rowH / 2;
 
-      drawBenefitIcon(ctx, i, bx + iconS * 0.5, by, iconS, CRIMSON);
+      // Soft blush circle badge behind each red benefit icon
+      ctx.save();
+      ctx.fillStyle = "#FDECEC";
+      ctx.beginPath();
+      ctx.arc(bx + badgeD * 0.5, by, badgeD * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      drawBenefitIcon(ctx, i, bx + badgeD * 0.5, by, iconS, CRIMSON);
 
-      const textX = bx + iconS + 8 * U;
-      const textMaxW = Math.max(40 * U, colW - iconS - 14 * U);
+      const textX = bx + badgeD + 9 * U;
+      const textMaxW = Math.max(40 * U, colW - badgeD - 16 * U);
 
       if (allowTwoLines) {
         ctx.save();
@@ -2707,36 +2949,57 @@
     }
   }
 
-  /* ---------- Agency Signature Footer ("สมัครเลย" Pill + Overlapping QR Card) ---------- */
+  /* ---------- Agency Signature Footer ("สมัครเลย" Gradient CTA Pill + Overlapping QR Card) ---------- */
   function drawAgencyFooter(ctx, W, y, h, padX, contentW, U, state, assets, NAVY, CRIMSON) {
     ctx.save();
-    ctx.fillStyle = NAVY;
+    const fGrad = ctx.createLinearGradient(0, y, W, y + h);
+    fGrad.addColorStop(0, "#144A7E");
+    fGrad.addColorStop(1, "#0B2B4B");
+    ctx.fillStyle = fGrad;
     ctx.fillRect(0, y, W, h);
 
-    // Floating Crimson "สมัครเลย" pill overlapping top-left border of footer
-    const pillH = Math.round(46 * U);
-    const pillW = Math.round(210 * U);
+    // Sleek crimson + gold top border trim across footer
+    ctx.fillStyle = CRIMSON;
+    ctx.fillRect(0, y, W * 0.72, 4 * U);
+    ctx.fillStyle = "#F59E0B";
+    ctx.fillRect(W * 0.72, y, W * 0.28, 4 * U);
+
+    // Floating Gradient Crimson "สมัครเลย →" CTA pill with realistic shadow
+    const pillH = Math.round(48 * U);
+    const pillW = Math.round(230 * U);
     const pillY = y - Math.round(pillH * 0.52);
-    fillRoundRect(ctx, padX, pillY, pillW, pillH, pillH / 2, CRIMSON);
+    const ctaGrad = ctx.createLinearGradient(padX, pillY, padX + pillW, pillY + pillH);
+    ctaGrad.addColorStop(0, "#EF233C");
+    ctaGrad.addColorStop(1, "#A61118");
+
+    ctx.save();
+    ctx.shadowColor = "rgba(196, 30, 36, 0.42)";
+    ctx.shadowBlur = 16 * U;
+    ctx.shadowOffsetY = 5 * U;
+    fillRoundRect(ctx, padX, pillY, pillW, pillH, pillH / 2, ctaGrad);
+    ctx.restore();
+    strokeRoundRect(ctx, padX, pillY, pillW, pillH, pillH / 2, "rgba(253, 224, 71, 0.55)", 1.5 * U);
+
     ctx.fillStyle = "#FFFFFF";
     ctx.font = `700 ${Math.round(24 * U)}px ${FONT_DISPLAY}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("สมัครเลย", padX + pillW / 2, pillY + pillH / 2 + 1 * U);
+    ctx.fillText("สมัครเลย  →", padX + pillW / 2 + 2 * U, pillY + pillH / 2 + 1 * U);
 
-    // Overlapping White QR Code Card on Right (rises above navy footer top edge!)
+    // Overlapping White QR Code Card on Right with elevated shadow & crisp double-ring Navy/Gold frame
     const qrRise = Math.round(28 * U);
-    const qrCardSize = Math.min(Math.round(h + qrRise - 18 * U), Math.round(176 * U));
+    const qrCardSize = Math.min(Math.round(h + qrRise - 16 * U), Math.round(178 * U));
     const qrCardX = W - padX - qrCardSize;
     const qrCardY = y - qrRise;
 
     ctx.save();
-    ctx.shadowColor = "rgba(0, 0, 0, 0.22)";
-    ctx.shadowBlur = 16 * U;
-    ctx.shadowOffsetY = 4 * U;
+    ctx.shadowColor = "rgba(0, 0, 0, 0.28)";
+    ctx.shadowBlur = 20 * U;
+    ctx.shadowOffsetY = 6 * U;
     fillRoundRect(ctx, qrCardX, qrCardY, qrCardSize, qrCardSize, 14 * U, "#FFFFFF");
     ctx.restore();
     strokeRoundRect(ctx, qrCardX, qrCardY, qrCardSize, qrCardSize, 14 * U, NAVY, 3 * U);
+    strokeRoundRect(ctx, qrCardX + 3.5 * U, qrCardY + 3.5 * U, qrCardSize - 7 * U, qrCardSize - 7 * U, 11 * U, "rgba(245, 158, 11, 0.45)", 1.2 * U);
 
     const qrPad = Math.round(10 * U);
     if (assets.qrImg) {
