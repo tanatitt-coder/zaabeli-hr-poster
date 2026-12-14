@@ -27,7 +27,29 @@
       logoPill: true,
       showPattern: true,
       showHero: true,
-      heroDataUrl: "", // Empty = uses official storefront photo (window.ZAABELI_DEFAULT_HERO)
+      heroPreset: "auto", // auto | chef | storefront
+      heroDataUrl: "",
+    },
+    campaign: {
+      line1: "เปิดสาขาใหม่",
+      line2: "เซ็นทรัลภูเก็ต",
+      openingDate: "เปิดช่วงเดือน มีนาคม 2570",
+      salaryRange: "17,000 - 28,000",
+      salaryUnit: "บาท/เดือน",
+      showHighlight: true,
+      highlightTitle: "สมัครจาก ภูเก็ต",
+      highlightBullets: [
+        "เริ่มงานได้ทันที",
+        "มาฝึกงานที่กรุงเทพฯ ก่อนเปิดสาขา",
+        "*มีที่พักให้ระหว่างฝึกงาน",
+        "ฝึกเสร็จ กลับมาทำงานที่ภูเก็ต",
+      ].join("\n"),
+      step1Label: "อยู่ที่ภูเก็ต",
+      step2Label: "ฝึกงานที่กรุงเทพฯ",
+      step3Label: "เริ่มงานที่ภูเก็ต",
+      step1DataUrl: "",
+      step2DataUrl: "",
+      step3DataUrl: "",
     },
     content: {
       kicker: "รับสมัครด่วน! · ร่วมทีมแซ่บ",
@@ -37,14 +59,16 @@
       dateText: "",
       showBenefits: true,
       benefitsText: [
+        "ค่าอาหาร",
+        "Service Charge",
+        "เบี้ยขยัน",
+        "โบนัสประจำปี ตามผลประกอบการ",
         "ประกันสังคม",
-        "อาหารพนักงานฟรี",
-        "โบนัสตามผลประกอบการ",
-        "ค่ารักษาพยาบาล",
-        "ปรับเงินเดือนประจำปี",
-        "สวัสดิการอื่นๆ",
+        "งานเลี้ยงประจำปี",
+        "โอกาสเติบโตในสายงาน",
       ].join("\n"),
-      phone: "08X-XXX-XXXX (ฝ่ายบุคคล)",
+      phone: "095-950-9113",
+      email: "recruit.zaabeli@gmail.com",
       line: "@ZAABELIHR",
       contactNote: "สัมภาษณ์รู้ผลทันที · ติดต่อ จันทร์-เสาร์ 09:00 - 18:00 น.",
       qrLabel: "สแกนสมัครงาน",
@@ -393,6 +417,9 @@
     logoImg: null,
     qrImg: null,
     heroImg: null,
+    step1Img: null,
+    step2Img: null,
+    step3Img: null,
   };
 
   let renderRaf = null;
@@ -430,9 +457,23 @@
     chkShowBenefits: document.getElementById("chk-show-benefits"),
     inpBenefits: document.getElementById("inp-benefits"),
     inpPhone: document.getElementById("inp-phone"),
+    inpEmail: document.getElementById("inp-email"),
     inpLine: document.getElementById("inp-line"),
     inpContactNote: document.getElementById("inp-contact-note"),
     inpQrLabel: document.getElementById("inp-qr-label"),
+
+    // Campaign / Grand Opening fields
+    inpCampLine1: document.getElementById("inp-camp-line1"),
+    inpCampLine2: document.getElementById("inp-camp-line2"),
+    inpCampDate: document.getElementById("inp-camp-date"),
+    inpCampSalNum: document.getElementById("inp-camp-sal-num"),
+    inpCampSalUnit: document.getElementById("inp-camp-sal-unit"),
+    chkCampHighlight: document.getElementById("chk-camp-highlight"),
+    inpCampHlTitle: document.getElementById("inp-camp-hl-title"),
+    inpCampHlBullets: document.getElementById("inp-camp-hl-bullets"),
+    inpCampStep1: document.getElementById("inp-camp-step1"),
+    inpCampStep2: document.getElementById("inp-camp-step2"),
+    inpCampStep3: document.getElementById("inp-camp-step3"),
 
     // Brand fields
     inpOrgName: document.getElementById("inp-org-name"),
@@ -442,11 +483,15 @@
     inpAccentHex: document.getElementById("inp-accent-hex"),
     chkBrandPattern: document.getElementById("chk-brand-pattern"),
     chkShowHero: document.getElementById("chk-show-hero"),
+    selHeroPreset: document.getElementById("sel-hero-preset"),
     fileLogo: document.getElementById("file-logo"),
     btnRemoveLogo: document.getElementById("btn-remove-logo"),
     chkLogoPill: document.getElementById("chk-logo-pill"),
     fileHero: document.getElementById("file-hero"),
     btnRemoveHero: document.getElementById("btn-remove-hero"),
+    fileStep1: document.getElementById("file-step1"),
+    fileStep2: document.getElementById("file-step2"),
+    fileStep3: document.getElementById("file-step3"),
 
     // Backup
     inpBranches: document.getElementById("inp-branches"),
@@ -509,11 +554,20 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
+        const mergedContent = { ...DEFAULT_STATE.content, ...(parsed.content || {}) };
+        // Upgrade placeholder phone cleanly to official HR number
+        if (!mergedContent.phone || mergedContent.phone === "08X-XXX-XXXX (ฝ่ายบุคคล)") {
+          mergedContent.phone = DEFAULT_STATE.content.phone;
+        }
+        if (!mergedContent.email) {
+          mergedContent.email = DEFAULT_STATE.content.email;
+        }
         return {
           ...deepClone(DEFAULT_STATE),
           ...parsed,
           brand: { ...DEFAULT_STATE.brand, ...(parsed.brand || {}) },
-          content: { ...DEFAULT_STATE.content, ...(parsed.content || {}) },
+          campaign: { ...DEFAULT_STATE.campaign, ...(parsed.campaign || {}) },
+          content: mergedContent,
           branches: Array.isArray(parsed.branches) ? parsed.branches : deepClone(DEFAULT_STATE.branches),
           jobs: Array.isArray(parsed.jobs) ? parsed.jobs : deepClone(DEFAULT_STATE.jobs),
           patterns: Array.isArray(parsed.patterns) ? parsed.patterns : deepClone(DEFAULT_STATE.patterns),
@@ -630,17 +684,37 @@
   async function syncAssetsFromState() {
     // Official QR Code is permanently locked to window.ZAABELI_OFFICIAL_QR
     const officialQrUrl = window.ZAABELI_OFFICIAL_QR || "";
-    const heroSourceUrl = state.brand.heroDataUrl || window.ZAABELI_DEFAULT_HERO || "";
+    const preset = state.brand.heroPreset || "auto";
+    const defaultHeroByPreset =
+      preset === "chef"
+        ? window.ZAABELI_CAMPAIGN_CHEF || window.ZAABELI_DEFAULT_HERO
+        : preset === "storefront"
+        ? window.ZAABELI_DEFAULT_HERO
+        : state.brand.theme === "zaab-campaign"
+        ? window.ZAABELI_CAMPAIGN_CHEF || window.ZAABELI_DEFAULT_HERO
+        : window.ZAABELI_DEFAULT_HERO;
+    const heroSourceUrl = state.brand.heroDataUrl || defaultHeroByPreset || "";
 
-    const [rawLogoImg, qrImg, heroImg] = await Promise.all([
+    const camp = state.campaign || {};
+    const step1Url = camp.step1DataUrl || window.ZAABELI_CAMPAIGN_STEP1 || "";
+    const step2Url = camp.step2DataUrl || window.ZAABELI_CAMPAIGN_STEP2 || "";
+    const step3Url = camp.step3DataUrl || window.ZAABELI_CAMPAIGN_STEP3 || "";
+
+    const [rawLogoImg, qrImg, heroImg, step1Img, step2Img, step3Img] = await Promise.all([
       loadImageFromDataUrl(state.brand.logoDataUrl),
       loadImageFromDataUrl(officialQrUrl),
       loadImageFromDataUrl(heroSourceUrl),
+      loadImageFromDataUrl(step1Url),
+      loadImageFromDataUrl(step2Url),
+      loadImageFromDataUrl(step3Url),
     ]);
 
     loadedAssets.logoImg = rawLogoImg ? trimLogoPadding(rawLogoImg) : null;
     loadedAssets.qrImg = qrImg;
     loadedAssets.heroImg = heroImg;
+    loadedAssets.step1Img = step1Img;
+    loadedAssets.step2Img = step2Img;
+    loadedAssets.step3Img = step3Img;
 
     el.btnRemoveLogo.classList.toggle("hidden", !state.brand.logoDataUrl);
     el.btnRemoveHero.classList.toggle("hidden", !state.brand.heroDataUrl);
@@ -736,9 +810,24 @@
     el.chkShowBenefits.checked = Boolean(state.content.showBenefits);
     el.inpBenefits.value = state.content.benefitsText || "";
     el.inpPhone.value = state.content.phone || "";
+    if (el.inpEmail) el.inpEmail.value = state.content.email || "";
     el.inpLine.value = state.content.line || "";
     el.inpContactNote.value = state.content.contactNote || "";
     el.inpQrLabel.value = state.content.qrLabel || "";
+
+    // Campaign fields
+    const camp = state.campaign || DEFAULT_STATE.campaign;
+    if (el.inpCampLine1) el.inpCampLine1.value = camp.line1 || "";
+    if (el.inpCampLine2) el.inpCampLine2.value = camp.line2 || "";
+    if (el.inpCampDate) el.inpCampDate.value = camp.openingDate || "";
+    if (el.inpCampSalNum) el.inpCampSalNum.value = camp.salaryRange || "";
+    if (el.inpCampSalUnit) el.inpCampSalUnit.value = camp.salaryUnit || "";
+    if (el.chkCampHighlight) el.chkCampHighlight.checked = camp.showHighlight !== false;
+    if (el.inpCampHlTitle) el.inpCampHlTitle.value = camp.highlightTitle || "";
+    if (el.inpCampHlBullets) el.inpCampHlBullets.value = camp.highlightBullets || "";
+    if (el.inpCampStep1) el.inpCampStep1.value = camp.step1Label || "";
+    if (el.inpCampStep2) el.inpCampStep2.value = camp.step2Label || "";
+    if (el.inpCampStep3) el.inpCampStep3.value = camp.step3Label || "";
 
     // Brand fields
     el.inpOrgName.value = state.brand.orgName || "";
@@ -749,6 +838,7 @@
     el.chkLogoPill.checked = Boolean(state.brand.logoPill);
     el.chkBrandPattern.checked = state.brand.showPattern !== false;
     el.chkShowHero.checked = state.brand.showHero !== false;
+    if (el.selHeroPreset) el.selHeroPreset.value = state.brand.heroPreset || "auto";
 
     document.querySelectorAll(".theme-option").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.theme === state.brand.theme);
@@ -1483,6 +1573,22 @@
       showToast(`เลือกแสดงตำแหน่งหน้าร้าน แซ่บอีลี่ (${chosen} ตำแหน่งหลัก)`);
     });
 
+    const btnPhuket = document.getElementById("btn-preset-phuket");
+    if (btnPhuket) {
+      btnPhuket.addEventListener("click", async () => {
+        const phuketIds = new Set(["job-store-rm", "job-store-asst2", "job-store-hot", "job-store-service"]);
+        state.jobs.forEach((j) => {
+          j.active = phuketIds.has(j.id);
+        });
+        state.mode = "multi";
+        state.brand.theme = "zaab-campaign";
+        saveState();
+        syncFormInputs();
+        await syncAssetsFromState();
+        showToast("สลับเป็นโปสเตอร์แคมเปญ เปิดสาขาใหม่ เซ็นทรัลภูเก็ต เรียบร้อยแล้ว");
+      });
+    }
+
     document.getElementById("btn-preset-hq").addEventListener("click", () => selectByGroup("hq", "สำนักงานใหญ่"));
 
     document.getElementById("btn-select-urgent").addEventListener("click", () => {
@@ -1577,19 +1683,73 @@
     bindContentInput(el.chkShowBenefits, "showBenefits", true);
     bindContentInput(el.inpBenefits, "benefitsText");
     bindContentInput(el.inpPhone, "phone");
+    if (el.inpEmail) bindContentInput(el.inpEmail, "email");
     bindContentInput(el.inpLine, "line");
     bindContentInput(el.inpContactNote, "contactNote");
     bindContentInput(el.inpQrLabel, "qrLabel");
 
+    // Live Campaign inputs
+    const bindCampaignInput = (node, key, isCheckbox = false) => {
+      if (!node) return;
+      node.addEventListener(isCheckbox ? "change" : "input", () => {
+        if (!state.campaign) state.campaign = deepClone(DEFAULT_STATE.campaign);
+        state.campaign[key] = isCheckbox ? node.checked : node.value;
+        saveState();
+        scheduleRender();
+      });
+    };
+    bindCampaignInput(el.inpCampLine1, "line1");
+    bindCampaignInput(el.inpCampLine2, "line2");
+    bindCampaignInput(el.inpCampDate, "openingDate");
+    bindCampaignInput(el.inpCampSalNum, "salaryRange");
+    bindCampaignInput(el.inpCampSalUnit, "salaryUnit");
+    bindCampaignInput(el.chkCampHighlight, "showHighlight", true);
+    bindCampaignInput(el.inpCampHlTitle, "highlightTitle");
+    bindCampaignInput(el.inpCampHlBullets, "highlightBullets");
+    bindCampaignInput(el.inpCampStep1, "step1Label");
+    bindCampaignInput(el.inpCampStep2, "step2Label");
+    bindCampaignInput(el.inpCampStep3, "step3Label");
+
     // Brand Theme & Colors
     document.querySelectorAll(".theme-option").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         state.brand.theme = btn.dataset.theme;
         saveState();
         syncFormInputs();
-        scheduleRender();
+        await syncAssetsFromState();
       });
     });
+
+    if (el.selHeroPreset) {
+      el.selHeroPreset.addEventListener("change", async () => {
+        state.brand.heroPreset = el.selHeroPreset.value;
+        state.brand.heroDataUrl = "";
+        saveState();
+        await syncAssetsFromState();
+      });
+    }
+
+    // 3 Step Photo Uploads for Campaign Theme
+    const bindStepUpload = (inputNode, key, label) => {
+      if (!inputNode) return;
+      inputNode.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          if (!state.campaign) state.campaign = deepClone(DEFAULT_STATE.campaign);
+          state.campaign[key] = await compressImageFile(file, 500, false);
+          saveState();
+          await syncAssetsFromState();
+          showToast(`อัปเดต${label}เรียบร้อยแล้ว`);
+        } catch (err) {
+          showToast(err.message);
+        }
+        e.target.value = "";
+      });
+    };
+    bindStepUpload(el.fileStep1, "step1DataUrl", "ภาพขั้นตอนที่ 1");
+    bindStepUpload(el.fileStep2, "step2DataUrl", "ภาพขั้นตอนที่ 2");
+    bindStepUpload(el.fileStep3, "step3DataUrl", "ภาพขั้นตอนที่ 3");
 
     document.querySelectorAll(".palette-dot").forEach((dot) => {
       dot.addEventListener("click", () => {

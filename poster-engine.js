@@ -309,7 +309,7 @@
     ctx.beginPath();
     ctx.arc(cx - size * 0.15, cy - size * 0.06, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = BRAND.red700;
+    ctx.fillStyle = color === "#FFFFFF" || color === "#FDE047" ? BRAND.red700 : "#FFFFFF";
     ctx.font = `700 ${Math.round(r * 1.25)}px ${FONT_EN}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -557,6 +557,110 @@
     } else {
       drawFittedSingleLine(ctx, text, x + w / 2, y + h / 2 + 1, w - 14, fontSize, minFontSize, 700, FONT_BODY, textColor, "center");
     }
+    ctx.restore();
+  }
+
+  function drawBedIcon(ctx, cx, cy, size, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    const w = size * 0.88;
+    const h = size * 0.56;
+    const x = cx - w / 2;
+    const y = cy - h / 2;
+    // Left headboard & legs
+    ctx.fillRect(x, y, w * 0.12, h);
+    ctx.fillRect(x + w * 0.88, y + h * 0.35, w * 0.12, h * 0.65);
+    // Mattress bar
+    ctx.fillRect(x, y + h * 0.45, w, h * 0.24);
+    // Pillow
+    ctx.beginPath();
+    ctx.arc(x + w * 0.28, y + h * 0.28, h * 0.18, 0, Math.PI * 2);
+    ctx.fill();
+    // Blanket hump
+    roundRectPath(ctx, x + w * 0.42, y + h * 0.16, w * 0.46, h * 0.3, h * 0.12);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRightArrow(ctx, x1, y, x2, color, headSize) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = Math.max(3, headSize * 0.36);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x1, y);
+    ctx.lineTo(x2 - headSize * 0.65, y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y);
+    ctx.lineTo(x2 - headSize, y - headSize * 0.62);
+    ctx.lineTo(x2 - headSize, y + headSize * 0.62);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* ---------- Organic Dry-Brush Slanted Banner (Signature Campaign Graphic) ---------- */
+  function drawBrushBanner(ctx, x, y, w, h, colorA, colorB, text, fontSize, angleRad = -0.055) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angleRad);
+
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, colorA);
+    grad.addColorStop(1, colorB);
+
+    ctx.shadowColor = "rgba(15, 23, 42, 0.22)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 5;
+    ctx.fillStyle = grad;
+
+    // Main organic brush body with slightly uneven artistic top/bottom & tapered bristle ends
+    ctx.beginPath();
+    ctx.moveTo(14, 4);
+    ctx.lineTo(w * 0.35, 0);
+    ctx.lineTo(w * 0.72, 2);
+    ctx.lineTo(w - 16, 0);
+    ctx.lineTo(w + 6, h * 0.14);
+    ctx.lineTo(w - 10, h * 0.28);
+    ctx.lineTo(w + 14, h * 0.44);
+    ctx.lineTo(w - 8, h * 0.62);
+    ctx.lineTo(w + 8, h * 0.8);
+    ctx.lineTo(w - 18, h - 2);
+    ctx.lineTo(w * 0.6, h);
+    ctx.lineTo(w * 0.24, h - 3);
+    ctx.lineTo(10, h);
+    ctx.lineTo(-10, h * 0.84);
+    ctx.lineTo(6, h * 0.68);
+    ctx.lineTo(-14, h * 0.5);
+    ctx.lineTo(4, h * 0.32);
+    ctx.lineTo(-8, h * 0.16);
+    ctx.closePath();
+    ctx.fill();
+
+    // Extra subtle bristle streaks on left & right edges for genuine brush texture
+    ctx.shadowColor = "transparent";
+    ctx.fillRect(-18, h * 0.22, 22, Math.max(3, h * 0.06));
+    ctx.fillRect(-12, h * 0.74, 18, Math.max(3, h * 0.055));
+    ctx.fillRect(w - 4, h * 0.16, 20, Math.max(3, h * 0.06));
+    ctx.fillRect(w - 8, h * 0.66, 22, Math.max(3, h * 0.055));
+
+    // Bold crisp white text centered inside brush stroke
+    drawFittedSingleLine(
+      ctx,
+      text,
+      w / 2,
+      h / 2 + 1,
+      w - 34,
+      fontSize,
+      Math.round(fontSize * 0.56),
+      800,
+      FONT_DISPLAY,
+      "#FFFFFF",
+      "center"
+    );
+
     ctx.restore();
   }
 
@@ -867,6 +971,13 @@
     const isSquare = fmt.id === "fb11";
     const isStory = fmt.id === "story";
     const isA4 = fmt.id === "a4";
+
+    // Dedicated Campaign / Grand Opening Brush-Stroke Theme ("zaab-campaign")
+    if (state.brand.theme === "zaab-campaign") {
+      renderCampaignPoster(ctx, W, H, U, state, assets, fmt);
+      ctx.restore();
+      return;
+    }
 
     // Dedicated Premium Agency Editorial Theme ("zaab-agency")
     if ((state.brand.theme || "zaab-agency") === "zaab-agency") {
@@ -2156,7 +2267,9 @@
     const leftW = qrCardX - padX - 24 * U;
     const phone = (state.content.phone || "").trim();
     const lineId = (state.content.line || "").trim();
-    const note = (state.content.contactNote || "").trim();
+    const note = (state.content.email || "").trim()
+      ? `${state.content.email.trim()}${state.content.contactNote ? "  ·  " + state.content.contactNote.trim() : ""}`
+      : (state.content.contactNote || "").trim();
 
     const centerY = y + h / 2;
 
@@ -3019,7 +3132,9 @@
 
     const phone = (state.content.phone || "").trim();
     const lineId = (state.content.line || "").trim();
-    const note = (state.content.contactNote || "").trim();
+    const note = (state.content.email || "").trim()
+      ? `${state.content.email.trim()}${state.content.contactNote ? "  ·  " + state.content.contactNote.trim() : ""}`
+      : (state.content.contactNote || "").trim();
 
     const rowY = y + Math.round(h * 0.56);
     let cx = padX;
@@ -3113,6 +3228,636 @@
         );
       }
     }
+
+    ctx.restore();
+  }
+
+  /* ==========================================================================
+     GRAND OPENING / CAMPAIGN BRUSH-STROKE POSTER ("zaab-campaign")
+     Matches ZAAB ELI Grand Opening Reference Poster:
+     - Slanted Red & Navy organic dry-brush headline banners + cream date tag
+     - Dramatic Chef Wok action photo seamlessly faded on right
+     - Split Job Checklist (Left) + Bold Crimson-Outlined Salary Card (Right)
+     - Navy-header Special Highlight Card with yellow featured line & 3 photo steps
+     - Centered Navy tab Benefits Card with bold crimson rounded-square icon tiles
+     - Clean light footer with "สมัครเลย", 3 icon contact columns & locked LINE QR
+     ========================================================================== */
+  function renderCampaignPoster(ctx, W, H, U, state, assets, fmt) {
+    const isSquare = fmt.id === "fb11";
+    const isStory = fmt.id === "story";
+    const isA4 = fmt.id === "a4";
+
+    const IVORY = "#FAF7F1";
+    const CRIMSON = state.brand.primaryColor && state.brand.primaryColor !== "#103F6B" ? state.brand.primaryColor : "#C41E24";
+    const NAVY = state.brand.accentColor && state.brand.accentColor !== "#C41E24" ? state.brand.accentColor : "#103F6B";
+    const INK = "#1C1917";
+    const MUTED = "#57534E";
+
+    const camp = state.campaign || {};
+    const padX = Math.round(44 * U);
+    const contentW = W - padX * 2;
+
+    // 1. Warm Ivory Paper Canvas
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+    bgGrad.addColorStop(0, "#FCF9F4");
+    bgGrad.addColorStop(0.75, IVORY);
+    bgGrad.addColorStop(1, "#F3ECE0");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Section Heights
+    const headerH = Math.round(
+      isSquare ? H * 0.28 : isStory ? H * 0.23 : isA4 ? H * 0.26 : H * 0.285
+    );
+    const footerH = Math.round(
+      isSquare ? H * 0.13 : isStory ? H * 0.105 : isA4 ? H * 0.112 : H * 0.122
+    );
+
+    const benefitsList = (state.content.benefitsText || "")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const showBenefits = Boolean(state.content.showBenefits) && benefitsList.length > 0;
+    const benCols = benefitsList.length <= 4 ? Math.max(1, benefitsList.length) : benefitsList.length <= 7 ? benefitsList.length : 5;
+    const benRows = Math.ceil(benefitsList.length / Math.max(1, benCols));
+    const benefitsH = showBenefits
+      ? Math.min(Math.round(H * 0.22), Math.round((benRows === 1 ? (isSquare ? 114 : 132) : isSquare ? 172 : 196) * U))
+      : 0;
+
+    const showHighlight = camp.showHighlight !== false;
+    const highlightH = showHighlight
+      ? Math.round((isSquare ? 196 : isStory ? 290 : isA4 ? 278 : 234) * U)
+      : 0;
+
+    // 3. Draw Hero Header with Dramatic Chef Wok Photo on Right
+    const heroPhoto = assets.heroImg;
+    const showHero = state.brand.showHero !== false && Boolean(heroPhoto);
+    if (showHero) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, headerH + 14 * U);
+      ctx.clip();
+      drawImageCover(ctx, heroPhoto, W * 0.32, 0, W * 0.68, headerH + 14 * U, 0.72, 0.35);
+
+      // Soft ivory fade on left so logo & brush strokes pop vividly
+      const hFade = ctx.createLinearGradient(W * 0.3, 0, W * 0.66, 0);
+      hFade.addColorStop(0, IVORY);
+      hFade.addColorStop(0.28, rgba(IVORY, 0.94));
+      hFade.addColorStop(0.7, rgba(IVORY, 0.22));
+      hFade.addColorStop(1, "rgba(250, 247, 241, 0)");
+      ctx.fillStyle = hFade;
+      ctx.fillRect(0, 0, W, headerH + 14 * U);
+
+      // Crisp clean bottom melt into ivory
+      const vFade = ctx.createLinearGradient(0, headerH - 34 * U, 0, headerH + 14 * U);
+      vFade.addColorStop(0, "rgba(250, 247, 241, 0)");
+      vFade.addColorStop(0.86, IVORY);
+      vFade.addColorStop(1, IVORY);
+      ctx.fillStyle = vFade;
+      ctx.fillRect(0, headerH - 34 * U, W, 48 * U);
+      ctx.restore();
+    }
+
+    // Logo Top-Left
+    const logoTop = Math.round(16 * U);
+    const maxLogoH = Math.round((isSquare ? 80 : 94) * U);
+    let brushStartY = logoTop + maxLogoH + 6 * U;
+
+    if (assets.logoImg) {
+      const iw = assets.logoImg.naturalWidth || assets.logoImg.width;
+      const ih = assets.logoImg.naturalHeight || assets.logoImg.height;
+      const ratio = Math.min((270 * U) / iw, maxLogoH / ih);
+      const lw = iw * ratio;
+      const lh = ih * ratio;
+      ctx.drawImage(assets.logoImg, padX, logoTop, lw, lh);
+      brushStartY = logoTop + lh + 10 * U;
+    } else {
+      ctx.save();
+      ctx.font = `700 ${Math.round(16 * U)}px ${FONT_EN}`;
+      ctx.fillStyle = BRAND.red500;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText("ZAAB ELI", padX, logoTop + 2 * U);
+      drawChiliMark(ctx, padX + 104 * U, logoTop + 14 * U, 44 * U, BRAND.red500, BRAND.lime, -0.15);
+      ctx.font = `800 ${Math.round((isSquare ? 42 : 48) * U)}px ${FONT_DISPLAY}`;
+      ctx.fillStyle = BRAND.red500;
+      ctx.fillText("แซ่บ", padX, logoTop + 24 * U);
+      const wZ = ctx.measureText("แซ่บ").width;
+      ctx.fillStyle = BRAND.blue500;
+      ctx.fillText("อีลี่", padX + wZ, logoTop + 24 * U);
+      ctx.restore();
+      brushStartY = logoTop + Math.round((isSquare ? 78 : 88) * U);
+    }
+
+    // Slanted Red & Navy Dry-Brush Headline Banners
+    const line1 = (camp.line1 || "เปิดสาขาใหม่").trim();
+    const line2 = (camp.line2 || "เซ็นทรัลภูเก็ต").trim();
+    const openDate = (camp.openingDate || "เปิดช่วงเดือน มีนาคม 2570").trim();
+
+    const b1H = Math.round((isSquare ? 64 : 78) * U);
+    const b1W = Math.round((isSquare ? 460 : 510) * U);
+    drawBrushBanner(ctx, padX + 8 * U, brushStartY + 12 * U, b1W, b1H, "#D92128", "#A01118", line1, Math.round((isSquare ? 44 : 54) * U), -0.055);
+
+    const b2H = Math.round((isSquare ? 62 : 76) * U);
+    const b2W = Math.round((isSquare ? 450 : 500) * U);
+    const b2Y = brushStartY + b1H + Math.round((isSquare ? 6 : 8) * U);
+    drawBrushBanner(ctx, padX + 86 * U, b2Y, b2W, b2H, "#144A7E", "#0C2D50", line2, Math.round((isSquare ? 42 : 52) * U), -0.055);
+
+    // Slanted Cream Opening Date Pill
+    if (openDate) {
+      ctx.save();
+      const dFont = Math.round((isSquare ? 18 : 22) * U);
+      ctx.font = `700 ${dFont}px ${FONT_BODY}`;
+      const dw = Math.min(440 * U, ctx.measureText(openDate).width + 44 * U);
+      const dh = Math.round((isSquare ? 34 : 40) * U);
+      ctx.translate(padX + 180 * U, b2Y + b2H + 4 * U);
+      ctx.rotate(-0.055);
+      ctx.shadowColor = "rgba(15, 23, 42, 0.14)";
+      ctx.shadowBlur = 10 * U;
+      ctx.shadowOffsetY = 3 * U;
+      fillRoundRect(ctx, 0, 0, dw, dh, 8 * U, "#FFFDF9");
+      ctx.shadowColor = "transparent";
+      strokeRoundRect(ctx, 0, 0, dw, dh, 8 * U, "#E5DDD0", 1.5 * U);
+      drawFittedSingleLine(ctx, openDate, dw / 2, dh / 2 + 1 * U, dw - 24 * U, dFont, Math.round(13 * U), 700, FONT_BODY, INK, "center");
+      ctx.restore();
+    }
+
+    // 4. Calculate Bottom-Up Section Anchors (Footer -> Benefits -> Highlight -> JobList+Salary)
+    const footerY = H - footerH;
+    const gap = Math.round((isSquare ? 14 : 20) * U);
+
+    let cursorBottom = footerY - Math.round(18 * U);
+    if (showBenefits) {
+      const benY = cursorBottom - benefitsH;
+      drawCampaignBenefitsCard(ctx, padX, benY, contentW, benefitsH, U, benefitsList, benCols, NAVY, CRIMSON, INK);
+      cursorBottom = benY - Math.round((isSquare ? 22 : 28) * U);
+    }
+
+    if (showHighlight) {
+      const hlY = cursorBottom - highlightH;
+      drawCampaignHighlightCard(ctx, padX, hlY, contentW, highlightH, U, camp, assets, NAVY, CRIMSON, INK, isSquare);
+      cursorBottom = hlY - gap;
+    }
+
+    // 5. Middle-Top Split: Job Checklist (Left) + Big Crimson-Bordered Salary Box (Right)
+    const splitTop = headerH + Math.round((isSquare ? 8 : 16) * U);
+    const splitH = Math.max(165 * U, cursorBottom - splitTop);
+    const activeJobs = state.jobs.filter((j) => j.active);
+    drawCampaignJobsAndSalary(ctx, padX, splitTop, contentW, splitH, U, activeJobs, camp, NAVY, CRIMSON, INK, isSquare);
+
+    // 6. Clean Light Editorial Footer ("สมัครเลย" + 3 Contact Icon Columns + Floating Official LINE QR)
+    drawCampaignFooter(ctx, W, footerY, footerH, padX, contentW, U, state, assets, NAVY, CRIMSON, INK, MUTED);
+  }
+
+  function drawCampaignJobsAndSalary(ctx, x, y, w, h, U, jobs, camp, NAVY, CRIMSON, INK, isSquare) {
+    const leftW = Math.round(w * 0.53);
+    const divX = x + leftW + Math.round(18 * U);
+    const rightX = divX + Math.round(22 * U);
+    const rightW = x + w - rightX;
+
+    // Vertical hairline divider
+    ctx.save();
+    ctx.strokeStyle = "#D6CEC2";
+    ctx.lineWidth = 1.5 * U;
+    ctx.beginPath();
+    ctx.moveTo(divX, y + 6 * U);
+    ctx.lineTo(divX, y + h - 6 * U);
+    ctx.stroke();
+    ctx.restore();
+
+    // Left: Slanted Crimson Ribbon "รับสมัครด่วน!" + Crisp Checklist
+    const ribH = Math.round((isSquare ? 36 : 42) * U);
+    const ribW = Math.round(240 * U);
+    ctx.save();
+    ctx.shadowColor = "rgba(196, 30, 36, 0.28)";
+    ctx.shadowBlur = 10 * U;
+    ctx.shadowOffsetY = 3 * U;
+    ctx.fillStyle = CRIMSON;
+    ctx.beginPath();
+    ctx.moveTo(x + 10 * U, y);
+    ctx.lineTo(x + ribW, y);
+    ctx.lineTo(x + ribW - 14 * U, y + ribH);
+    ctx.lineTo(x, y + ribH);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `700 ${Math.round((isSquare ? 21 : 24) * U)}px ${FONT_DISPLAY}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("รับสมัครด่วน!", x + ribW / 2, y + ribH / 2 + 1 * U);
+    ctx.restore();
+
+    const listTop = y + ribH + Math.round((isSquare ? 12 : 16) * U);
+    const listH = Math.max(80 * U, y + h - listTop);
+
+    if (jobs.length === 0) {
+      ctx.save();
+      ctx.fillStyle = "#78716C";
+      ctx.font = `600 ${Math.round(20 * U)}px ${FONT_BODY}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("ติ๊กเลือกตำแหน่งทางซ้ายเพื่อแสดงในรายการนี้", x + 8 * U, listTop + listH / 2);
+      ctx.restore();
+    } else {
+      const displayJobs = jobs.slice(0, 8);
+      const rowH = Math.min(Math.round(46 * U), listH / displayJobs.length);
+      const startY = listTop + Math.max(0, (listH - rowH * displayJobs.length) / 2);
+      const fontSize = Math.round(Math.min((isSquare ? 22 : 25) * U, rowH * 0.62));
+      const iconS = Math.round(Math.min(24 * U, rowH * 0.62));
+      const quotaColW = Math.round(135 * U);
+
+      displayJobs.forEach((job, idx) => {
+        const cy = startY + idx * rowH + rowH / 2;
+        drawCheckCircleIcon(ctx, x + 14 * U, cy, iconS, NAVY, "#FFFFFF");
+
+        drawFittedSingleLine(
+          ctx,
+          job.title || "ตำแหน่งงาน",
+          x + 34 * U,
+          cy + 1 * U,
+          leftW - 34 * U - quotaColW - 10 * U,
+          fontSize,
+          Math.round(14 * U),
+          700,
+          FONT_DISPLAY,
+          INK,
+          "left"
+        );
+
+        const qLabel = (job.quota || "หลายอัตรา").trim();
+        drawFittedSingleLine(
+          ctx,
+          qLabel,
+          x + leftW,
+          cy + 1 * U,
+          quotaColW,
+          Math.round(fontSize * 0.94),
+          Math.round(13 * U),
+          700,
+          FONT_BODY,
+          INK,
+          "right"
+        );
+      });
+    }
+
+    // Right: Crisp White Crimson-Outlined Salary Highlight Card
+    const cardPadY = Math.round(6 * U);
+    const cardY = y + cardPadY;
+    const cardH = Math.max(140 * U, h - cardPadY * 2);
+    const r = Math.round(18 * U);
+
+    ctx.save();
+    ctx.shadowColor = "rgba(196, 30, 36, 0.14)";
+    ctx.shadowBlur = 20 * U;
+    ctx.shadowOffsetY = 6 * U;
+    fillRoundRect(ctx, rightX, cardY, rightW, cardH, r, "#FFFFFF");
+    ctx.restore();
+    strokeRoundRect(ctx, rightX, cardY, rightW, cardH, r, rgba(CRIMSON, 0.45), 2.5 * U);
+
+    const rCx = rightX + rightW / 2;
+    const salIconS = Math.round(Math.min(54 * U, cardH * 0.28));
+    drawCoinsIcon(ctx, rCx, cardY + cardH * 0.21, salIconS, CRIMSON);
+
+    drawFittedSingleLine(
+      ctx,
+      "รายได้รวม (ตามตำแหน่งงาน)",
+      rCx,
+      cardY + cardH * 0.43,
+      rightW - 24 * U,
+      Math.round((isSquare ? 18 : 21) * U),
+      Math.round(14 * U),
+      700,
+      FONT_BODY,
+      INK,
+      "center"
+    );
+
+    const salNum = (camp.salaryRange || "17,000 - 28,000").trim();
+    drawFittedSingleLine(
+      ctx,
+      salNum,
+      rCx,
+      cardY + cardH * 0.65,
+      rightW - 22 * U,
+      Math.round((isSquare ? 42 : 50) * U),
+      Math.round(24 * U),
+      800,
+      FONT_DISPLAY,
+      CRIMSON,
+      "center"
+    );
+
+    const salUnit = (camp.salaryUnit || "บาท/เดือน").trim();
+    drawFittedSingleLine(
+      ctx,
+      salUnit,
+      rCx,
+      cardY + cardH * 0.85,
+      rightW - 24 * U,
+      Math.round((isSquare ? 19 : 22) * U),
+      Math.round(14 * U),
+      700,
+      FONT_BODY,
+      INK,
+      "center"
+    );
+  }
+
+  function drawCampaignHighlightCard(ctx, x, y, w, h, U, camp, assets, NAVY, CRIMSON, INK, isSquare) {
+    const r = Math.round(16 * U);
+    const headH = Math.round((isSquare ? 44 : 52) * U);
+
+    ctx.save();
+    ctx.shadowColor = "rgba(16, 63, 107, 0.12)";
+    ctx.shadowBlur = 18 * U;
+    ctx.shadowOffsetY = 5 * U;
+    fillRoundRect(ctx, x, y, w, h, r, "#FFFFFF");
+    ctx.restore();
+
+    // Deep Navy Header Bar
+    const hGrad = ctx.createLinearGradient(x, y, x + w, y + headH);
+    hGrad.addColorStop(0, "#103F6B");
+    hGrad.addColorStop(1, "#164E83");
+    fillRoundRect(ctx, x, y, w, headH, { tl: r, tr: r, br: 0, bl: 0 }, hGrad);
+
+    const titleText = (camp.highlightTitle || "สมัครจาก ภูเก็ต").trim();
+    const titleFont = Math.round((isSquare ? 24 : 28) * U);
+    ctx.save();
+    ctx.font = `700 ${titleFont}px ${FONT_DISPLAY}`;
+    const tw = ctx.measureText(titleText).width;
+    const pinS = Math.round(28 * U);
+    const startX = x + (w - (pinS + 10 * U + tw)) / 2;
+    drawPinIcon(ctx, startX + pinS * 0.45, y + headH / 2, pinS, "#EF4444");
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(titleText, startX + pinS + 8 * U, y + headH / 2 + 1 * U);
+    ctx.restore();
+
+    // Body: Left Bullets (43%) | Right 3-Step Visual Journey (55%)
+    const padX = Math.round(22 * U);
+    const padY = Math.round((isSquare ? 12 : 16) * U);
+    const bodyY = y + headH + padY;
+    const bodyH = Math.max(80 * U, h - headH - padY * 2);
+    const leftW = Math.round((w - padX * 2) * 0.43);
+    const rightX = x + padX + leftW + Math.round(18 * U);
+    const rightW = x + w - padX - rightX;
+
+    // Left Bullets (lines starting with * get warm yellow highlight strip!)
+    const bullets = (camp.highlightBullets || "")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 5);
+
+    if (bullets.length > 0) {
+      const rowH = bodyH / bullets.length;
+      const bFont = Math.round(Math.min((isSquare ? 18 : 21) * U, rowH * 0.56));
+
+      bullets.forEach((rawLine, idx) => {
+        const isFeatured = rawLine.startsWith("*") || rawLine.startsWith("⭐");
+        const cleanText = rawLine.replace(/^[*⭐]\s*/, "").trim();
+        const cy = bodyY + idx * rowH + rowH / 2;
+
+        if (isFeatured) {
+          const stripH = Math.min(rowH - 4 * U, bFont + 16 * U);
+          fillRoundRect(ctx, x + padX - 8 * U, cy - stripH / 2, leftW + 12 * U, stripH, 8 * U, "#FEF3C7");
+          drawBedIcon(ctx, x + padX + 12 * U, cy, Math.round(24 * U), CRIMSON);
+        } else {
+          drawCheckCircleIcon(ctx, x + padX + 12 * U, cy, Math.round(22 * U), CRIMSON, "#FFFFFF");
+        }
+
+        drawFittedSingleLine(
+          ctx,
+          cleanText,
+          x + padX + 32 * U,
+          cy + 1 * U,
+          leftW - 34 * U,
+          bFont,
+          Math.round(13 * U),
+          isFeatured ? 700 : 600,
+          FONT_BODY,
+          INK,
+          "left"
+        );
+      });
+    }
+
+    // Right: 3 Rounded Photo Step Cards connected by Crimson Arrows + Navy Bottom Pills
+    const stepImgs = [assets.step1Img, assets.step2Img, assets.step3Img];
+    const stepLabels = [
+      (camp.step1Label || "อยู่ที่ภูเก็ต").trim(),
+      (camp.step2Label || "ฝึกงานที่กรุงเทพฯ").trim(),
+      (camp.step3Label || "เริ่มงานที่ภูเก็ต").trim(),
+    ];
+
+    const arrowGap = Math.round(24 * U);
+    const cardW = Math.floor((rightW - arrowGap * 2) / 3);
+    const pillH = Math.round((isSquare ? 26 : 30) * U);
+    const photoH = Math.min(Math.round(cardW * 0.92), Math.max(70 * U, bodyH - pillH * 0.55));
+    const photoY = bodyY + Math.max(0, (bodyH - (photoH + pillH * 0.35)) / 2);
+
+    for (let i = 0; i < 3; i++) {
+      const cx = rightX + i * (cardW + arrowGap);
+      const pr = Math.round(12 * U);
+
+      ctx.save();
+      roundRectPath(ctx, cx, photoY, cardW, photoH, pr);
+      ctx.clip();
+      if (stepImgs[i]) {
+        drawImageCover(ctx, stepImgs[i], cx, photoY, cardW, photoH, 0.5, 0.5);
+      } else {
+        ctx.fillStyle = "#E5E7EB";
+        ctx.fillRect(cx, photoY, cardW, photoH);
+      }
+      ctx.restore();
+      strokeRoundRect(ctx, cx, photoY, cardW, photoH, pr, "#E5E7EB", 1.5 * U);
+
+      // Floating Deep Navy Pill overlapping bottom center of photo
+      const pW = Math.round(cardW * 0.92);
+      const pX = cx + (cardW - pW) / 2;
+      const pY = photoY + photoH - pillH * 0.58;
+      fillRoundRect(ctx, pX, pY, pW, pillH, pillH / 2, NAVY);
+      drawFittedSingleLine(
+        ctx,
+        stepLabels[i],
+        pX + pW / 2,
+        pY + pillH / 2 + 1 * U,
+        pW - 14 * U,
+        Math.round((isSquare ? 13.5 : 15) * U),
+        Math.round(10 * U),
+        700,
+        FONT_BODY,
+        "#FFFFFF",
+        "center"
+      );
+
+      // Crimson arrow to next step
+      if (i < 2) {
+        drawRightArrow(ctx, cx + cardW + 3 * U, photoY + photoH * 0.45, cx + cardW + arrowGap - 3 * U, CRIMSON, Math.round(11 * U));
+      }
+    }
+  }
+
+  function drawCampaignBenefitsCard(ctx, x, y, w, h, U, benefits, cols, NAVY, CRIMSON, INK) {
+    const r = Math.round(16 * U);
+    ctx.save();
+    ctx.shadowColor = "rgba(16, 63, 107, 0.1)";
+    ctx.shadowBlur = 16 * U;
+    ctx.shadowOffsetY = 5 * U;
+    fillRoundRect(ctx, x, y, w, h, r, "#FFFFFF");
+    ctx.restore();
+
+    // Centered Slanted Navy Trapezoid Tab ("สวัสดิการ")
+    const tabW = Math.round(196 * U);
+    const tabH = Math.round(38 * U);
+    const tabX = x + (w - tabW) / 2;
+    const tabY = y - tabH + 8 * U;
+    ctx.save();
+    ctx.fillStyle = NAVY;
+    ctx.beginPath();
+    ctx.moveTo(tabX + 14 * U, tabY);
+    ctx.lineTo(tabX + tabW, tabY);
+    ctx.lineTo(tabX + tabW - 14 * U, tabY + tabH);
+    ctx.lineTo(tabX, tabY + tabH);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `700 ${Math.round(22 * U)}px ${FONT_DISPLAY}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("สวัสดิการ", x + w / 2, tabY + tabH / 2 + 1 * U);
+    ctx.restore();
+
+    // Grid of Bold Rounded Crimson Square Icon Tiles + Centered Labels
+    const padX = Math.round(18 * U);
+    const padTop = Math.round(18 * U);
+    const padBot = Math.round(10 * U);
+    const rows = Math.ceil(benefits.length / Math.max(1, cols));
+    const colW = (w - padX * 2) / Math.max(1, cols);
+    const rowH = Math.max(46 * U, (h - padTop - padBot) / Math.max(1, rows));
+    const tileS = Math.round(Math.min((rows === 1 ? 52 : 40) * U, rowH * 0.48, colW * 0.56));
+    const fontS = Math.round(Math.min((cols >= 7 ? 13.5 : cols >= 5 ? 15 : 16.5) * U, rowH * 0.22));
+
+    for (let i = 0; i < benefits.length; i++) {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const cellCx = x + padX + col * colW + colW / 2;
+      const cellTop = y + padTop + row * rowH;
+
+      // Crimson rounded square icon tile
+      const tileX = cellCx - tileS / 2;
+      const tileY = cellTop + Math.round(2 * U);
+      const tGrad = ctx.createLinearGradient(tileX, tileY, tileX + tileS, tileY + tileS);
+      tGrad.addColorStop(0, "#D9262E");
+      tGrad.addColorStop(1, "#A61118");
+      fillRoundRect(ctx, tileX, tileY, tileS, tileS, Math.round(tileS * 0.22), tGrad);
+      drawBenefitIcon(ctx, i, cellCx, tileY + tileS / 2, Math.round(tileS * 0.62), "#FFFFFF");
+
+      // Centered 1-2 line label underneath
+      ctx.save();
+      ctx.font = `600 ${fontS}px ${FONT_BODY}`;
+      const lines = wrapText(ctx, benefits[i], colW - 10 * U, 2);
+      ctx.fillStyle = INK;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const lh = fontS * 1.22;
+      const labelY = tileY + tileS + Math.round(7 * U);
+      lines.forEach((ln, lIdx) => {
+        ctx.fillText(ln, cellCx, labelY + lIdx * lh);
+      });
+      ctx.restore();
+    }
+  }
+
+  function drawCampaignFooter(ctx, W, y, h, padX, contentW, U, state, assets, NAVY, CRIMSON, INK, MUTED) {
+    ctx.save();
+
+    // Clean white bottom contact strip
+    const stripH = Math.round(h * 0.54);
+    const stripY = y + h - stripH;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, stripY, W, stripH);
+    ctx.strokeStyle = "#E5DFD5";
+    ctx.lineWidth = 1.5 * U;
+    ctx.beginPath();
+    ctx.moveTo(0, stripY);
+    ctx.lineTo(W, stripY);
+    ctx.stroke();
+
+    // Floating White QR Card on Right (spanning across top of white strip cleanly!)
+    const qrSize = Math.min(Math.round(h + 14 * U), Math.round(162 * U));
+    const qrX = W - padX - qrSize;
+    const qrY = y + h - qrSize - Math.round(10 * U);
+
+    ctx.save();
+    ctx.shadowColor = "rgba(15, 23, 42, 0.16)";
+    ctx.shadowBlur = 16 * U;
+    ctx.shadowOffsetY = 4 * U;
+    fillRoundRect(ctx, qrX, qrY, qrSize, qrSize, 14 * U, "#FFFFFF");
+    ctx.restore();
+    strokeRoundRect(ctx, qrX, qrY, qrSize, qrSize, 14 * U, "#E5DFD5", 1.5 * U);
+
+    const qrPad = Math.round(10 * U);
+    if (assets.qrImg) {
+      drawImageContain(ctx, assets.qrImg, qrX + qrPad, qrY + qrPad, qrSize - qrPad * 2, qrSize - qrPad * 2);
+    } else {
+      drawPlaceholderQr(ctx, qrX + qrPad, qrY + qrPad, qrSize - qrPad * 2, NAVY);
+    }
+
+    // Top-Left Above White Strip: Crimson Pill "สมัครเลย" + "สแกน QR Code หรือ Add LINE"
+    const ctaH = Math.round(38 * U);
+    const ctaW = Math.round(168 * U);
+    const ctaY = stripY - ctaH - Math.round(28 * U);
+    fillRoundRect(ctx, padX, ctaY, ctaW, ctaH, ctaH / 2, CRIMSON);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `700 ${Math.round(21 * U)}px ${FONT_DISPLAY}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("สมัครเลย", padX + ctaW / 2, ctaY + ctaH / 2 + 1 * U);
+
+    ctx.fillStyle = MUTED;
+    ctx.font = `600 ${Math.round(15 * U)}px ${FONT_BODY}`;
+    ctx.textAlign = "left";
+    ctx.fillText("สแกน QR Code หรือ Add LINE", padX + 4 * U, stripY - Math.round(12 * U));
+
+    // Inside White Strip: 3 Crisp Icon-Tile Contact Columns (LINE | Email | Phone)
+    const availW = qrX - padX - Math.round(20 * U);
+    const rowCy = stripY + stripH / 2;
+    const tileS = Math.round(38 * U);
+
+    const lineId = (state.content.line || "@ZAABELIHR").trim();
+    const email = (state.content.email || "recruit.zaabeli@gmail.com").trim();
+    const phone = (state.content.phone || "095-950-9113").trim();
+
+    const col1W = Math.round(availW * 0.28);
+    const col2W = Math.round(availW * 0.4);
+    const col3W = availW - col1W - col2W;
+
+    // Col 1: Green LINE square + @ZAABELIHR
+    fillRoundRect(ctx, padX, rowCy - tileS / 2, tileS, tileS, 9 * U, "#06C755");
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `800 ${Math.round(12 * U)}px ${FONT_EN}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("LINE", padX + tileS / 2, rowCy + 1 * U);
+    drawFittedSingleLine(ctx, lineId, padX + tileS + 10 * U, rowCy, col1W - tileS - 14 * U, Math.round(18 * U), Math.round(13 * U), 700, FONT_BODY, INK, "left");
+
+    // Col 2: Red Mail square + ส่ง Resume ได้ที่ + email
+    const c2X = padX + col1W;
+    fillRoundRect(ctx, c2X, rowCy - tileS / 2, tileS, tileS, 9 * U, CRIMSON);
+    drawMailIcon(ctx, c2X + tileS / 2, rowCy, Math.round(24 * U), "#FFFFFF");
+    drawFittedSingleLine(ctx, "ส่ง Resume ได้ที่", c2X + tileS + 10 * U, rowCy - 10 * U, col2W - tileS - 14 * U, Math.round(13 * U), Math.round(11 * U), 500, FONT_BODY, MUTED, "left");
+    drawFittedSingleLine(ctx, email, c2X + tileS + 10 * U, rowCy + 10 * U, col2W - tileS - 14 * U, Math.round(16 * U), Math.round(11.5 * U), 700, FONT_BODY, INK, "left");
+
+    // Col 3: Blue Phone square + สอบถามเพิ่มเติม + phone
+    const c3X = c2X + col2W;
+    fillRoundRect(ctx, c3X, rowCy - tileS / 2, tileS, tileS, 9 * U, NAVY);
+    drawPhoneIcon(ctx, c3X + tileS / 2, rowCy, Math.round(22 * U), "#FFFFFF");
+    drawFittedSingleLine(ctx, "สอบถามเพิ่มเติม", c3X + tileS + 10 * U, rowCy - 10 * U, col3W - tileS - 10 * U, Math.round(13 * U), Math.round(11 * U), 500, FONT_BODY, MUTED, "left");
+    drawFittedSingleLine(ctx, phone, c3X + tileS + 10 * U, rowCy + 10 * U, col3W - tileS - 10 * U, Math.round(17 * U), Math.round(12 * U), 700, FONT_BODY, INK, "left");
 
     ctx.restore();
   }

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261212a" />
+  <link rel="stylesheet" href="styles.css?v=20261214a" />
 </head>
 <body>
   <!-- Print-only full-page A4 container -->
@@ -177,6 +177,8 @@
             <div class="bulk-btns">
               <button id="btn-preset-store" class="btn-link" type="button">หน้าร้านแซ่บอีลี่</button>
               <span>·</span>
+              <button id="btn-preset-phuket" class="btn-link" type="button">เปิดสาขาภูเก็ต</button>
+              <span>·</span>
               <button id="btn-preset-hq" class="btn-link" type="button">สำนักงานใหญ่</button>
               <span>·</span>
               <button id="btn-select-urgent" class="btn-link" type="button">เฉพาะด่วน</button>
@@ -228,22 +230,89 @@
             <textarea id="inp-benefits" class="input textarea mt-8" rows="6"></textarea>
           </div>
 
+          <!-- Campaign / Grand Opening Controls (used in "เปิดสาขาใหม่ (บรัชสโตรก)" theme) -->
+          <div class="card">
+            <div class="card-row-between">
+              <h3 class="section-title mb-0">ตั้งค่าธีม "เปิดสาขาใหม่ / แคมเปญ"</h3>
+              <span class="badge-type">บรัชสโตรก</span>
+            </div>
+            <p class="hint-text mt-4">ข้อความในกล่องนี้ใช้แสดงในธีม "เปิดสาขาใหม่ (บรัชสโตรก)" โดยเฉพาะ</p>
+            <div class="form-stack mt-10">
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="inp-camp-line1">แถบพู่กันสีแดง (บรรทัด 1)</label>
+                  <input id="inp-camp-line1" class="input input-sm" type="text" placeholder="เปิดสาขาใหม่" />
+                </div>
+                <div>
+                  <label class="field-label" for="inp-camp-line2">แถบพู่กันสีน้ำเงิน (บรรทัด 2)</label>
+                  <input id="inp-camp-line2" class="input input-sm" type="text" placeholder="เซ็นทรัลภูเก็ต" />
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="inp-camp-date">ป้ายกำหนดเปิด / แคปชันเอียง</label>
+                <input id="inp-camp-date" class="input input-sm" type="text" placeholder="เปิดช่วงเดือน มีนาคม 2570" />
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="inp-camp-sal-num">ช่วงรายได้รวม (ตัวใหญ่สีแดง)</label>
+                  <input id="inp-camp-sal-num" class="input input-sm" type="text" placeholder="17,000 - 28,000" />
+                </div>
+                <div>
+                  <label class="field-label" for="inp-camp-sal-unit">หน่วยรายได้</label>
+                  <input id="inp-camp-sal-unit" class="input input-sm" type="text" placeholder="บาท/เดือน" />
+                </div>
+              </div>
+              <div class="card-row-between mt-4">
+                <label class="checkbox-inline">
+                  <input id="chk-camp-highlight" type="checkbox" />
+                  <span>แสดงกล่องไฮไลต์พิเศษ & ภาพ 3 ขั้นตอน</span>
+                </label>
+              </div>
+              <div>
+                <label class="field-label" for="inp-camp-hl-title">หัวข้อกล่องไฮไลต์ (แถบสีน้ำเงิน)</label>
+                <input id="inp-camp-hl-title" class="input input-sm" type="text" placeholder="สมัครจาก ภูเก็ต" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-camp-hl-bullets">รายการจุดเด่น (ขึ้นบรรทัดใหม่ต่อข้อ · ใส่ * นำหน้าเพื่อแถบเหลืองเด่น)</label>
+                <textarea id="inp-camp-hl-bullets" class="input textarea" rows="4"></textarea>
+              </div>
+              <div class="grid-3">
+                <div>
+                  <label class="field-label" for="inp-camp-step1">ป้ายภาพ 1</label>
+                  <input id="inp-camp-step1" class="input input-sm" type="text" placeholder="อยู่ที่ภูเก็ต" />
+                </div>
+                <div>
+                  <label class="field-label" for="inp-camp-step2">ป้ายภาพ 2</label>
+                  <input id="inp-camp-step2" class="input input-sm" type="text" placeholder="ฝึกงานที่กรุงเทพฯ" />
+                </div>
+                <div>
+                  <label class="field-label" for="inp-camp-step3">ป้ายภาพ 3</label>
+                  <input id="inp-camp-step3" class="input input-sm" type="text" placeholder="เริ่มงานที่ภูเก็ต" />
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="card">
             <h3 class="section-title">ช่องทางสมัครงาน & ติดต่อฝ่ายบุคคล</h3>
             <div class="form-stack">
               <div class="grid-2">
                 <div>
                   <label class="field-label" for="inp-phone">เบอร์โทรศัพท์</label>
-                  <input id="inp-phone" class="input" type="text" placeholder="08X-XXX-XXXX" />
+                  <input id="inp-phone" class="input" type="text" placeholder="095-950-9113" />
                 </div>
                 <div>
                   <label class="field-label" for="inp-line">LINE ฝ่ายบุคคล</label>
-                  <input id="inp-line" class="input" type="text" placeholder="@zaabelihr" />
+                  <input id="inp-line" class="input" type="text" placeholder="@ZAABELIHR" />
                 </div>
               </div>
               <div>
-                <label class="field-label" for="inp-contact-note">อีเมลรับสมัครงาน / เวลาติดต่อ</label>
-                <input id="inp-contact-note" class="input" type="text" placeholder="เช่น recruit.zaabeli@gmail.com หรือ จ.-ส. 09:00 - 18:00 น." />
+                <label class="field-label" for="inp-email">อีเมลส่ง Resume</label>
+                <input id="inp-email" class="input" type="text" placeholder="recruit.zaabeli@gmail.com" />
+              </div>
+              <div>
+                <label class="field-label" for="inp-contact-note">เวลาติดต่อ / ข้อความเพิ่มเติม</label>
+                <input id="inp-contact-note" class="input" type="text" placeholder="สัมภาษณ์รู้ผลทันที · ติดต่อ จ.-ส. 09:00 - 18:00 น." />
               </div>
               <div>
                 <label class="field-label" for="inp-qr-label">คำอธิบายใต้ QR Code</label>
@@ -258,6 +327,11 @@
           <div class="card">
             <h3 class="section-title">ธีมโปสเตอร์ แซ่บอีลี่</h3>
             <div class="theme-grid theme-grid-2">
+              <button class="theme-option span-2" data-theme="zaab-campaign" type="button">
+                <span class="theme-swatch swatch-zaab-campaign"></span>
+                <span class="theme-name">เปิดสาขาใหม่ / แคมเปญ (บรัชสโตรก) ★ ใหม่</span>
+                <span class="theme-desc">แถบพู่กันแดง-น้ำเงิน + รายได้เด่น + กล่องฝึกงาน 3 ขั้นตอน</span>
+              </button>
               <button class="theme-option active" data-theme="zaab-agency" type="button">
                 <span class="theme-swatch swatch-zaab-agency"></span>
                 <span class="theme-name">พรีเมียมเอเจนซี่</span>
@@ -350,24 +424,42 @@
                 </div>
               </div>
 
-              <!-- Storefront Hero Photo -->
+              <!-- Storefront / Chef Hero Photo -->
               <div class="asset-upload-box">
                 <div class="asset-info">
-                  <div class="field-label mb-0">ภาพบรรยากาศหน้าร้าน แซ่บอีลี่</div>
-                  <p class="hint-text">ใช้ภาพหน้าร้านจริงเป็นค่าเริ่มต้น (เปลี่ยนภาพสาขาอื่นได้)</p>
+                  <div class="field-label mb-0">ภาพประกอบหัวโปสเตอร์</div>
+                  <p class="hint-text">เลือกภาพเชฟ / หน้าร้าน หรืออัปโหลดรูปเอง</p>
                 </div>
                 <div class="asset-controls">
+                  <select id="sel-hero-preset" class="input input-sm" style="width:auto;min-height:30px;">
+                    <option value="auto">อัตโนมัติตามธีม</option>
+                    <option value="chef">ภาพเชฟผัดไฟลุก</option>
+                    <option value="storefront">ภาพหน้าร้าน แซ่บอีลี่</option>
+                  </select>
                   <label class="btn btn-secondary btn-sm file-btn">
-                    เปลี่ยนภาพ
+                    อัปโหลด
                     <input id="file-hero" type="file" accept="image/*" hidden />
                   </label>
-                  <button id="btn-remove-hero" class="btn btn-ghost btn-sm hidden" type="button">ใช้ภาพเริ่มต้น</button>
+                  <button id="btn-remove-hero" class="btn btn-ghost btn-sm hidden" type="button">รีเซ็ต</button>
                 </div>
               </div>
               <label class="checkbox-inline">
                 <input id="chk-show-hero" type="checkbox" />
-                <span>แสดงภาพหน้าร้านบนหัวโปสเตอร์ (เอาออกได้ถ้าต้องการพิมพ์ประหยัดหมึก)</span>
+                <span>แสดงภาพประกอบบนหัวโปสเตอร์ (เอาออกได้ถ้าต้องการพิมพ์ประหยัดหมึก)</span>
               </label>
+
+              <!-- Optional 3 Step Photos for Campaign Theme -->
+              <div class="asset-upload-box">
+                <div class="asset-info">
+                  <div class="field-label mb-0">ภาพ 3 ขั้นตอน (ธีมเปิดสาขาใหม่)</div>
+                  <p class="hint-text">เปลี่ยนภาพแต่ละช่องได้ตามต้องการ (มีภาพตัวอย่างให้แล้ว)</p>
+                </div>
+                <div class="asset-controls">
+                  <label class="btn btn-secondary btn-sm file-btn">รูป 1<input id="file-step1" type="file" accept="image/*" hidden /></label>
+                  <label class="btn btn-secondary btn-sm file-btn">รูป 2<input id="file-step2" type="file" accept="image/*" hidden /></label>
+                  <label class="btn btn-secondary btn-sm file-btn">รูป 3<input id="file-step3" type="file" accept="image/*" hidden /></label>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -569,8 +661,8 @@
   <!-- Notice / Toast -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="official-assets.js?v=20261212a"></script>
-  <script src="poster-engine.js?v=20261212a"></script>
-  <script src="app.js?v=20261212a"></script>
+  <script src="official-assets.js?v=20261214a"></script>
+  <script src="poster-engine.js?v=20261214a"></script>
+  <script src="app.js?v=20261214a"></script>
 </body>
 </html>

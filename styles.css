@@ -579,6 +579,12 @@ textarea:focus-visible {
   gap: 10px;
 }
 
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
 .quick-add-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -668,9 +674,14 @@ textarea:focus-visible {
 .bulk-btns {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 5px 8px;
   font-size: 12px;
   color: var(--ink-muted);
+}
+
+.bulk-btns .btn-link {
+  white-space: nowrap;
 }
 
 .job-list {
@@ -879,6 +890,10 @@ textarea:focus-visible {
 
 .swatch-zaab-agency {
   background: linear-gradient(135deg, #f7f3ec 0%, #f7f3ec 48%, #c41e24 48%, #c41e24 72%, #103f6b 72%, #103f6b 100%);
+}
+
+.swatch-zaab-campaign {
+  background: linear-gradient(115deg, #faf6ee 0%, #faf6ee 30%, #c81e24 30%, #c81e24 55%, #103f6b 55%, #103f6b 80%, #fef3c7 80%, #fef3c7 100%);
 }
 
 .theme-option {
