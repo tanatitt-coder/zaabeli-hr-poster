@@ -840,7 +840,7 @@
     el.chkShowHero.checked = state.brand.showHero !== false;
     if (el.selHeroPreset) el.selHeroPreset.value = state.brand.heroPreset || "auto";
 
-    document.querySelectorAll(".theme-option").forEach((btn) => {
+    document.querySelectorAll(".theme-option, .quick-theme-pill").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.theme === state.brand.theme);
     });
 
@@ -1710,8 +1710,8 @@
     bindCampaignInput(el.inpCampStep2, "step2Label");
     bindCampaignInput(el.inpCampStep3, "step3Label");
 
-    // Brand Theme & Colors
-    document.querySelectorAll(".theme-option").forEach((btn) => {
+    // Brand Theme & Colors (both Brand tab cards and Quick Theme Bar above preview)
+    document.querySelectorAll(".theme-option, .quick-theme-pill").forEach((btn) => {
       btn.addEventListener("click", async () => {
         state.brand.theme = btn.dataset.theme;
         saveState();

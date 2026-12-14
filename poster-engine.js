@@ -979,12 +979,10 @@
       return;
     }
 
-    // Dedicated Premium Agency Editorial Theme ("zaab-agency")
-    if ((state.brand.theme || "zaab-agency") === "zaab-agency") {
-      renderAgencyPoster(ctx, W, H, U, state, assets, fmt);
-      ctx.restore();
-      return;
-    }
+    // ALL other 4 themes now share the upgraded Pro Agency Editorial Engine with distinct luxury palettes & dimensional frames!
+    renderAgencyPoster(ctx, W, H, U, state, assets, fmt);
+    ctx.restore();
+    return;
 
     const tokens = buildThemeTokens(state);
 
@@ -2346,48 +2344,325 @@
   }
 
   /* ==========================================================================
-     PREMIUM AGENCY EDITORIAL POSTER ("zaab-agency")
-     Matches ZAAB ELI Agency Reference Poster:
-     - Warm ivory canvas (#F7F3EC) + right-side softly blended photo
-     - Slanted crimson ribbon ("รับสมัครด่วน!"), big bold Navy title + red subtitle
-     - 4-column floating info bar with Crimson salary block (Single View)
-     - 2-column split cards: "หน้าที่หลัก" (Navy) & "คุณสมบัติ" (Crimson)
-     - Floating Navy tab "สวัสดิการ" card with Crimson vector icons
-     - Overlapping Crimson "สมัครเลย" pill on Deep Navy footer + overlapping QR card
+     PRO AGENCY EDITORIAL ENGINE — 4 Luxury Colorways with Dimensional Frames:
+     - zaab-agency   : Warm Ivory + Crimson + Royal Navy (Original Approved!)
+     - zaab-red      : Champagne Ivory + Deep Crimson + Burnished Gold + Double Gold Frame
+     - zaab-blue     : Crisp Alabaster White (A4 Ink-Saving) + Royal Navy + Sapphire + Executive Corner Frame
+     - zaab-charcoal : Obsidian Dark + Glass-Bevel Slate Cards + Crimson + Metallic Gold Frame
      ========================================================================== */
+  function buildAgencyPalette(state) {
+    const themeId = state.brand.theme || "zaab-agency";
+    const userPrimary = state.brand.primaryColor || "#C41E24";
+    const userPair = state.brand.accentColor || "#103F6B";
+
+    if (themeId === "zaab-red") {
+      return {
+        id: "zaab-red",
+        isDark: false,
+        bgTop: "#FDF8F4",
+        bgMid: "#F8EEE6",
+        bgBot: "#EFE1D5",
+        fadeHex: "#F8EEE6",
+        orb1: rgba("#B4242E", 0.08),
+        orb2: rgba("#D97706", 0.08),
+        trim1: "#8B1218",
+        trim2: "#F59E0B",
+        trim3: "#C41E24",
+        frameOuter: rgba("#B4242E", 0.24),
+        frameInner: rgba("#D97706", 0.36),
+        frameStyle: "double",
+        primary: "#A61118",
+        secondary: "#5C0D12",
+        gold: "#D97706",
+        titleColor: "#6B0F15",
+        subtitleColor: "#B45309",
+        pillBg: "#EFE2D4",
+        pillText: "#3B1517",
+        cardBg: "#FFFFFF",
+        cardBorder: "rgba(180, 36, 46, 0.2)",
+        cardInnerBevel: "rgba(245, 158, 11, 0.28)",
+        cardShadow: "rgba(92, 13, 18, 0.14)",
+        ink: "#1F1717",
+        muted: "#645350",
+        infoIconBg: "rgba(166, 17, 24, 0.09)",
+        infoIconColor: "#9B1319",
+        salGradA: "#D97706",
+        salGradB: "#9A3412",
+        salTopTrim: "#FDE047",
+        leftCardHeadA: "#B91C1C",
+        leftCardHeadB: "#7E1319",
+        rightCardHeadA: "#6B1D1D",
+        rightCardHeadB: "#3D0A0E",
+        benefitTabA: "#9B1319",
+        benefitTabB: "#5C0D12",
+        benefitBadgeBg: "#FEF3C7",
+        benefitIconColor: "#B4242E",
+        footerGradA: "#7E1319",
+        footerGradB: "#42080C",
+        footerLight: false,
+        footerText: "#FFFFFF",
+        footerSub: "#FDE68A",
+        ctaGradA: "#F59E0B",
+        ctaGradB: "#B45309",
+        ctaText: "#FFFFFF",
+        ctaBorder: "rgba(254, 240, 138, 0.7)",
+        qrBorder: "#7E1319",
+        qrInnerRim: "rgba(245, 158, 11, 0.6)",
+      };
+    }
+
+    if (themeId === "zaab-blue") {
+      return {
+        id: "zaab-blue",
+        isDark: false,
+        bgTop: "#FFFFFF",
+        bgMid: "#F8FBFD",
+        bgBot: "#EEF4F9",
+        fadeHex: "#F8FBFD",
+        orb1: rgba("#155793", 0.055),
+        orb2: rgba("#3D82C5", 0.065),
+        trim1: "#103F6B",
+        trim2: "#3D82C5",
+        trim3: "#C41E24",
+        frameOuter: rgba("#103F6B", 0.22),
+        frameInner: rgba("#3D82C5", 0.28),
+        frameStyle: "corners",
+        primary: "#155793",
+        secondary: "#103F6B",
+        gold: "#3D82C5",
+        titleColor: "#103F6B",
+        subtitleColor: "#1D60AE",
+        pillBg: "#E3EFF7",
+        pillText: "#103F6B",
+        cardBg: "#FFFFFF",
+        cardBorder: "rgba(16, 63, 107, 0.18)",
+        cardInnerBevel: "rgba(61, 130, 197, 0.22)",
+        cardShadow: "rgba(16, 63, 107, 0.11)",
+        ink: "#16202A",
+        muted: "#526375",
+        infoIconBg: "#E6F1F8",
+        infoIconColor: "#103F6B",
+        salGradA: "#155793",
+        salGradB: "#0B2C4D",
+        salTopTrim: "#7DD3FC",
+        leftCardHeadA: "#103F6B",
+        leftCardHeadB: "#0A2A48",
+        rightCardHeadA: "#1D60AE",
+        rightCardHeadB: "#12427A",
+        benefitTabA: "#103F6B",
+        benefitTabB: "#0B2C4D",
+        benefitBadgeBg: "#E3EFF7",
+        benefitIconColor: "#155793",
+        footerGradA: "#EDF4F9",
+        footerGradB: "#E2ECF4",
+        footerLight: true,
+        footerText: "#103F6B",
+        footerSub: "#475569",
+        ctaGradA: "#155793",
+        ctaGradB: "#0D3559",
+        ctaText: "#FFFFFF",
+        ctaBorder: "rgba(125, 211, 252, 0.6)",
+        qrBorder: "#103F6B",
+        qrInnerRim: "rgba(61, 130, 197, 0.45)",
+      };
+    }
+
+    if (themeId === "zaab-charcoal") {
+      return {
+        id: "zaab-charcoal",
+        isDark: true,
+        bgTop: "#20222A",
+        bgMid: "#181A20",
+        bgBot: "#111217",
+        fadeHex: "#181A20",
+        orb1: rgba("#DB4E3A", 0.16),
+        orb2: rgba("#F59E0B", 0.11),
+        trim1: "#DB4E3A",
+        trim2: "#F59E0B",
+        trim3: "#FDE047",
+        frameOuter: "rgba(245, 158, 11, 0.36)",
+        frameInner: "rgba(255, 255, 255, 0.1)",
+        frameStyle: "double",
+        primary: "#DB4E3A",
+        secondary: "#F59E0B",
+        gold: "#FBBF24",
+        titleColor: "#FFFFFF",
+        subtitleColor: "#FBBF24",
+        pillBg: "rgba(255, 255, 255, 0.1)",
+        pillText: "#F3F4F6",
+        cardBg: "#252832",
+        cardBorder: "rgba(245, 158, 11, 0.28)",
+        cardInnerBevel: "rgba(255, 255, 255, 0.12)",
+        cardShadow: "rgba(0, 0, 0, 0.45)",
+        ink: "#F3F4F6",
+        muted: "#CBD5E1",
+        infoIconBg: "rgba(251, 191, 36, 0.14)",
+        infoIconColor: "#FBBF24",
+        salGradA: "#D9262E",
+        salGradB: "#8B1117",
+        salTopTrim: "#FDE047",
+        leftCardHeadA: "#2E3546",
+        leftCardHeadB: "#1C212C",
+        rightCardHeadA: "#C41E24",
+        rightCardHeadB: "#7E1319",
+        benefitTabA: "#D97706",
+        benefitTabB: "#92400E",
+        benefitBadgeBg: "rgba(219, 78, 58, 0.2)",
+        benefitIconColor: "#FCA5A5",
+        footerGradA: "#111217",
+        footerGradB: "#090A0D",
+        footerLight: false,
+        footerText: "#FFFFFF",
+        footerSub: "#D1D5DB",
+        ctaGradA: "#EF233C",
+        ctaGradB: "#A61118",
+        ctaText: "#FFFFFF",
+        ctaBorder: "rgba(253, 224, 71, 0.65)",
+        qrBorder: "#F59E0B",
+        qrInnerRim: "rgba(255, 255, 255, 0.4)",
+      };
+    }
+
+    // Default approved: zaab-agency (Warm Ivory + Crimson + Navy)
+    const NAVY = userPair && userPair !== "#DB4E3A" && userPair !== "#C41E24" ? userPair : BRAND.blue900;
+    const CRIMSON = userPrimary && userPrimary !== "#103F6B" ? userPrimary : "#C41E24";
+    return {
+      id: "zaab-agency",
+      isDark: false,
+      bgTop: "#FDFBF7",
+      bgMid: "#F7F3EC",
+      bgBot: "#EFE7D9",
+      fadeHex: "#F7F3EC",
+      orb1: rgba(CRIMSON, 0.065),
+      orb2: rgba(NAVY, 0.065),
+      trim1: CRIMSON,
+      trim2: "#F59E0B",
+      trim3: NAVY,
+      frameOuter: rgba(NAVY, 0.14),
+      frameInner: rgba("#F59E0B", 0.24),
+      frameStyle: "subtle",
+      primary: CRIMSON,
+      secondary: NAVY,
+      gold: "#F59E0B",
+      titleColor: NAVY,
+      subtitleColor: CRIMSON,
+      pillBg: "#EBE4D8",
+      pillText: "#1F2937",
+      cardBg: "#FFFFFF",
+      cardBorder: "rgba(16, 63, 107, 0.14)",
+      cardInnerBevel: "rgba(255, 255, 255, 0.9)",
+      cardShadow: "rgba(16, 63, 107, 0.13)",
+      ink: "#1F2937",
+      muted: "#57534E",
+      infoIconBg: rgba(NAVY, 0.09),
+      infoIconColor: NAVY,
+      salGradA: "#D9262E",
+      salGradB: "#9B1319",
+      salTopTrim: "#FBBF24",
+      leftCardHeadA: "#155793",
+      leftCardHeadB: "#0B2B4B",
+      rightCardHeadA: "#D62828",
+      rightCardHeadB: "#96141A",
+      benefitTabA: "#155793",
+      benefitTabB: NAVY,
+      benefitBadgeBg: "#FDECEC",
+      benefitIconColor: CRIMSON,
+      footerGradA: "#144A7E",
+      footerGradB: "#0B2B4B",
+      footerLight: false,
+      footerText: "#FFFFFF",
+      footerSub: BRAND.blue100,
+      ctaGradA: "#EF233C",
+      ctaGradB: "#A61118",
+      ctaText: "#FFFFFF",
+      ctaBorder: "rgba(253, 224, 71, 0.55)",
+      qrBorder: NAVY,
+      qrInnerRim: "rgba(245, 158, 11, 0.45)",
+    };
+  }
+
+  function drawDimensionalCardFrame(ctx, x, y, w, h, r, pal, U) {
+    // Deep ambient drop shadow + crisp outer border + subtle inner bevel highlight for true 3D agency polish
+    ctx.save();
+    ctx.shadowColor = pal.cardShadow;
+    ctx.shadowBlur = 22 * U;
+    ctx.shadowOffsetY = 7 * U;
+    fillRoundRect(ctx, x, y, w, h, r, pal.cardBg);
+    ctx.restore();
+
+    strokeRoundRect(ctx, x, y, w, h, r, pal.cardBorder, 1.6 * U);
+    strokeRoundRect(ctx, x + 2 * U, y + 2 * U, w - 4 * U, h - 4 * U, Math.max(4, r - 2 * U), pal.cardInnerBevel, 1 * U);
+  }
+
+  function drawPosterArchitecturalFrame(ctx, W, H, footerY, U, pal) {
+    if (pal.frameStyle === "subtle") return;
+    ctx.save();
+    const m = Math.round(16 * U);
+    const frameH = footerY - m - 10 * U;
+    if (pal.frameStyle === "double") {
+      strokeRoundRect(ctx, m, m + 4 * U, W - m * 2, frameH, 12 * U, pal.frameOuter, 1.6 * U);
+      strokeRoundRect(ctx, m + 5 * U, m + 9 * U, W - (m + 5 * U) * 2, frameH - 10 * U, 9 * U, pal.frameInner, 1 * U);
+    } else if (pal.frameStyle === "corners") {
+      // Crisp executive L-corner brackets around upper & lower body margins
+      const len = Math.round(34 * U);
+      ctx.strokeStyle = pal.frameOuter;
+      ctx.lineWidth = 2.6 * U;
+      ctx.lineCap = "square";
+      const topY = m + 4 * U;
+      const botY = footerY - 12 * U;
+      // Top-left & Top-right
+      ctx.beginPath();
+      ctx.moveTo(m, topY + len);
+      ctx.lineTo(m, topY);
+      ctx.lineTo(m + len, topY);
+      ctx.moveTo(W - m - len, topY);
+      ctx.lineTo(W - m, topY);
+      ctx.lineTo(W - m, topY + len);
+      // Bottom-left & Bottom-right above footer
+      ctx.moveTo(m, botY - len);
+      ctx.lineTo(m, botY);
+      ctx.lineTo(m + len, botY);
+      ctx.moveTo(W - m - len, botY);
+      ctx.lineTo(W - m, botY);
+      ctx.lineTo(W - m, botY - len);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function renderAgencyPoster(ctx, W, H, U, state, assets, fmt) {
     const isSquare = fmt.id === "fb11";
     const isStory = fmt.id === "story";
     const isA4 = fmt.id === "a4";
 
-    const IVORY = "#F7F3EC";
-    const CREAM_PILL = "#EBE4D8";
-    const NAVY = state.brand.accentColor && state.brand.accentColor !== "#DB4E3A" ? state.brand.accentColor : BRAND.blue900;
-    const CRIMSON = state.brand.primaryColor && state.brand.primaryColor !== "#103F6B" ? state.brand.primaryColor : "#C41E24";
-    const INK = "#1F2937";
-    const MUTED = "#57534E";
+    const pal = buildAgencyPalette(state);
+    const IVORY = pal.fadeHex;
+    const NAVY = pal.secondary;
+    const CRIMSON = pal.primary;
+    const INK = pal.ink;
+    const MUTED = pal.muted;
 
     const padX = Math.round(48 * U);
     const contentW = W - padX * 2;
 
-    // 1. Layered Warm Ivory Paper Base + Soft Ambient Depth Lighting + Subtle Graphic Dot Accents
+    // 1. Layered Paper / Obsidian Base + Soft Ambient Depth Lighting + Subtle Graphic Dot Accents
     const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-    bgGrad.addColorStop(0, "#FDFBF7");
-    bgGrad.addColorStop(0.55, IVORY);
-    bgGrad.addColorStop(1, "#F1E9DC");
+    bgGrad.addColorStop(0, pal.bgTop);
+    bgGrad.addColorStop(0.55, pal.bgMid);
+    bgGrad.addColorStop(1, pal.bgBot);
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle ambient color washes (adds commercial warmth without clutter)
+    // Subtle ambient color washes
     ctx.save();
-    const orb1 = ctx.createRadialGradient(W * 0.08, H * 0.48, 10, W * 0.08, H * 0.48, W * 0.46);
-    orb1.addColorStop(0, rgba(CRIMSON, 0.065));
+    const orb1 = ctx.createRadialGradient(W * 0.08, H * 0.48, 10, W * 0.08, H * 0.48, W * 0.48);
+    orb1.addColorStop(0, pal.orb1);
     orb1.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = orb1;
     ctx.fillRect(0, 0, W, H);
 
-    const orb2 = ctx.createRadialGradient(W * 0.94, H * 0.72, 10, W * 0.94, H * 0.72, W * 0.42);
-    orb2.addColorStop(0, rgba(NAVY, 0.065));
+    const orb2 = ctx.createRadialGradient(W * 0.94, H * 0.72, 10, W * 0.94, H * 0.72, W * 0.44);
+    orb2.addColorStop(0, pal.orb2);
     orb2.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = orb2;
     ctx.fillRect(0, 0, W, H);
@@ -2397,20 +2672,19 @@
       isSquare ? H * 0.295 : isStory ? H * 0.25 : isA4 ? H * 0.285 : H * 0.305
     );
 
-    // Subtle designer dot-grid accents along outer corners (never behind text)
     if (state.brand.showPattern !== false) {
-      drawDotGridDecor(ctx, 14 * U, headerH + 28 * U, 2, 7, 14 * U, 2.2 * U, rgba(CRIMSON, 0.16));
-      drawDotGridDecor(ctx, W - 30 * U, headerH + 64 * U, 2, 7, 14 * U, 2.2 * U, rgba(NAVY, 0.16));
+      drawDotGridDecor(ctx, 18 * U, headerH + 34 * U, 2, 7, 14 * U, 2.2 * U, rgba(CRIMSON, pal.isDark ? 0.28 : 0.16));
+      drawDotGridDecor(ctx, W - 34 * U, headerH + 68 * U, 2, 7, 14 * U, 2.2 * U, rgba(pal.gold, pal.isDark ? 0.28 : 0.2));
     }
     ctx.restore();
 
-    // Top thin brand accent bar (Crimson + Gold + Navy editorial trim)
-    ctx.fillStyle = CRIMSON;
-    ctx.fillRect(0, 0, W * 0.62, 7 * U);
-    ctx.fillStyle = "#F59E0B";
-    ctx.fillRect(W * 0.62, 0, W * 0.12, 7 * U);
-    ctx.fillStyle = NAVY;
-    ctx.fillRect(W * 0.74, 0, W * 0.26, 7 * U);
+    // Top thin 3-tone brand trim bar
+    ctx.fillStyle = pal.trim1;
+    ctx.fillRect(0, 0, W * 0.6, 8 * U);
+    ctx.fillStyle = pal.trim2;
+    ctx.fillRect(W * 0.6, 0, W * 0.14, 8 * U);
+    ctx.fillStyle = pal.trim3;
+    ctx.fillRect(W * 0.74, 0, W * 0.26, 8 * U);
 
     // Determine single vs multi view
     const activeJobs = state.jobs.filter((j) => j.active);
@@ -2453,63 +2727,62 @@
       : 0;
     const benefitsTabH = showBenefits ? Math.round(28 * U) : 0;
 
-    // 3. Draw Hero Header with Softly Faded Storefront / Team Photo
+    // 3. Draw Hero Header with Softly Faded Storefront / Chef Photo
     const showHero = state.brand.showHero !== false && Boolean(assets.heroImg);
     if (showHero) {
       ctx.save();
       ctx.beginPath();
-      ctx.rect(0, 0, W, headerH + 20 * U);
+      ctx.rect(0, 8 * U, W, headerH + 12 * U);
       ctx.clip();
-      drawImageCover(ctx, assets.heroImg, W * 0.34, 0, W * 0.66, headerH + 20 * U, 0.45, 0.42);
+      drawImageCover(ctx, assets.heroImg, W * 0.34, 8 * U, W * 0.66, headerH + 12 * U, 0.5, 0.4);
 
-      // Smooth horizontal ivory fade from left so typography has 100% crisp contrast
-      const hFade = ctx.createLinearGradient(W * 0.32, 0, W * 0.78, 0);
+      // Smooth horizontal fade matching current palette background (ivory, alabaster white, or obsidian dark!)
+      const hFade = ctx.createLinearGradient(W * 0.32, 0, W * 0.8, 0);
       hFade.addColorStop(0, IVORY);
-      hFade.addColorStop(0.26, rgba(IVORY, 0.96));
-      hFade.addColorStop(0.62, rgba(IVORY, 0.35));
-      hFade.addColorStop(1, "rgba(247, 243, 236, 0)");
+      hFade.addColorStop(0.28, rgba(IVORY, 0.96));
+      hFade.addColorStop(0.64, rgba(IVORY, pal.isDark ? 0.52 : 0.34));
+      hFade.addColorStop(1, rgba(IVORY, pal.isDark ? 0.18 : 0));
       ctx.fillStyle = hFade;
-      ctx.fillRect(0, 0, W, headerH + 20 * U);
+      ctx.fillRect(0, 8 * U, W, headerH + 12 * U);
 
-      // Gentle bottom fade into ivory canvas
+      // Gentle bottom melt into canvas
       const vFade = ctx.createLinearGradient(0, headerH - 48 * U, 0, headerH + 20 * U);
-      vFade.addColorStop(0, "rgba(247, 243, 236, 0)");
+      vFade.addColorStop(0, rgba(IVORY, 0));
       vFade.addColorStop(0.84, IVORY);
       vFade.addColorStop(1, IVORY);
       ctx.fillStyle = vFade;
       ctx.fillRect(0, headerH - 48 * U, W, 68 * U);
-
-      // Subtle modern diagonal gold/crimson light accent framing the right edge
-      ctx.strokeStyle = rgba("#F59E0B", 0.35);
-      ctx.lineWidth = 3 * U;
-      ctx.beginPath();
-      ctx.moveTo(W - 12 * U, 14 * U);
-      ctx.lineTo(W - 12 * U, headerH - 36 * U);
-      ctx.stroke();
       ctx.restore();
     }
 
-    // Logo top-left (large, commanding brand presence matching agency reference!)
-    const logoTop = Math.round(18 * U);
-    const maxLogoH = Math.round((isSquare ? 102 : 122) * U);
+    // Logo top-left (large & commanding; adds sleek white plate ONLY in dark theme if logoPill is checked)
+    const logoTop = Math.round(24 * U);
+    const maxLogoH = Math.round((isSquare ? 96 : 116) * U);
     let heroCurY = logoTop;
 
     if (assets.logoImg) {
       const iw = assets.logoImg.naturalWidth || assets.logoImg.width;
       const ih = assets.logoImg.naturalHeight || assets.logoImg.height;
-      const maxLogoW = Math.round((isSquare ? 310 : 350) * U);
+      const maxLogoW = Math.round((isSquare ? 300 : 340) * U);
       const ratio = Math.min(maxLogoW / iw, maxLogoH / ih);
       const lw = iw * ratio;
       const lh = ih * ratio;
-      ctx.drawImage(assets.logoImg, padX, logoTop, lw, lh);
-      heroCurY = logoTop + lh + Math.round((isSquare ? 10 : 14) * U);
+      if (pal.isDark && state.brand.logoPill) {
+        const px = 14 * U;
+        const py = 8 * U;
+        fillRoundRect(ctx, padX, logoTop, lw + px * 2, lh + py * 2, 10 * U, "#FFFFFF");
+        ctx.drawImage(assets.logoImg, padX + px, logoTop + py, lw, lh);
+        heroCurY = logoTop + lh + py * 2 + Math.round(10 * U);
+      } else {
+        ctx.drawImage(assets.logoImg, padX, logoTop, lw, lh);
+        heroCurY = logoTop + lh + Math.round((isSquare ? 10 : 12) * U);
+      }
     } else {
-      // Built-in bold ZAAB ELI Red + Blue emblem directly on ivory
       ctx.save();
-      const chiliS = Math.round((isSquare ? 48 : 56) * U);
-      const wordSize = Math.round((isSquare ? 48 : 56) * U);
+      const chiliS = Math.round((isSquare ? 46 : 54) * U);
+      const wordSize = Math.round((isSquare ? 46 : 54) * U);
       ctx.font = `700 ${Math.round((isSquare ? 16 : 18) * U)}px ${FONT_EN}`;
-      ctx.fillStyle = BRAND.red500;
+      ctx.fillStyle = pal.isDark ? "#FBBF24" : BRAND.red500;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       ctx.fillText("ZAAB ELI", padX, logoTop + 2 * U);
@@ -2517,14 +2790,14 @@
 
       ctx.font = `800 ${wordSize}px ${FONT_DISPLAY}`;
       ctx.textBaseline = "top";
-      const wordY = logoTop + Math.round((isSquare ? 24 : 28) * U);
-      ctx.fillStyle = BRAND.red500;
+      const wordY = logoTop + Math.round((isSquare ? 22 : 26) * U);
+      ctx.fillStyle = pal.isDark ? "#FF6B57" : BRAND.red500;
       ctx.fillText("แซ่บ", padX, wordY);
       const wZaab = ctx.measureText("แซ่บ").width;
-      ctx.fillStyle = BRAND.blue500;
+      ctx.fillStyle = pal.isDark ? "#7DD3FC" : BRAND.blue500;
       ctx.fillText("อีลี่", padX + wZaab, wordY);
       ctx.restore();
-      heroCurY = logoTop + Math.round((isSquare ? 88 : 102) * U);
+      heroCurY = logoTop + Math.round((isSquare ? 84 : 98) * U);
     }
 
     // Optional Full Thai Date pill top-right
@@ -2543,14 +2816,14 @@
         dFont,
         13 * U,
         6 * U,
-        rgba(NAVY, 0.9),
+        pal.isDark ? "rgba(255,255,255,0.14)" : rgba(pal.secondary, 0.9),
         "#FFFFFF",
-        "rgba(255,255,255,0.35)",
+        pal.isDark ? "rgba(251,191,36,0.45)" : "rgba(255,255,255,0.35)",
         600
       );
     }
 
-    // Slanted Crimson Ribbon flush to left edge — vibrant gradient + gold trim + drop shadow
+    // Slanted Ribbon flush to left edge — vibrant gradient + gold trim + drop shadow
     const ribbonText = isSingleView
       ? singleJob && singleJob.urgent
         ? "รับสมัครด่วน!"
@@ -2567,12 +2840,15 @@
     const slant = Math.round(15 * U);
 
     const ribGrad = ctx.createLinearGradient(0, heroCurY, ribbonW, heroCurY + ribbonH);
-    if (isUrgentRibbon) {
-      ribGrad.addColorStop(0, "#E61E2A");
-      ribGrad.addColorStop(1, "#A61118");
-    } else {
+    if (pal.id === "zaab-blue" && !isUrgentRibbon) {
       ribGrad.addColorStop(0, "#155793");
-      ribGrad.addColorStop(1, NAVY);
+      ribGrad.addColorStop(1, "#0B2C4D");
+    } else if (isUrgentRibbon) {
+      ribGrad.addColorStop(0, "#E61E2A");
+      ribGrad.addColorStop(1, "#9B1218");
+    } else {
+      ribGrad.addColorStop(0, pal.leftCardHeadA);
+      ribGrad.addColorStop(1, pal.leftCardHeadB);
     }
 
     ctx.shadowColor = isUrgentRibbon ? "rgba(196, 30, 36, 0.34)" : "rgba(16, 63, 107, 0.28)";
@@ -2588,7 +2864,6 @@
     ctx.fill();
     ctx.shadowColor = "transparent";
 
-    // Crisp warm gold bottom highlight strip on urgent ribbon
     if (isUrgentRibbon) {
       ctx.fillStyle = "#FBBF24";
       ctx.beginPath();
@@ -2609,7 +2884,7 @@
 
     heroCurY += ribbonH + Math.round((isSquare ? 10 : 12) * U);
 
-    // Hero Big Navy Title + Red Subtitle + Soft Cream Pill
+    // Hero Big Title + Subtitle + Pill
     const heroTextMaxW = showHero ? Math.round(W * 0.56) : contentW;
 
     if (isSingleView && singleJob) {
@@ -2617,9 +2892,13 @@
       ctx.save();
       ctx.font = `800 ${titleFont}px ${FONT_DISPLAY}`;
       const titleLines = wrapText(ctx, singleJob.title || "เปิดรับสมัครงาน", heroTextMaxW, 2);
-      ctx.fillStyle = NAVY;
+      ctx.fillStyle = pal.titleColor;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
+      if (pal.isDark) {
+        ctx.shadowColor = "rgba(0,0,0,0.45)";
+        ctx.shadowBlur = 10 * U;
+      }
       titleLines.forEach((ln, idx) => {
         ctx.fillText(ln, padX, heroCurY + idx * (titleFont * 1.15));
       });
@@ -2638,7 +2917,7 @@
           Math.round(16 * U),
           700,
           FONT_DISPLAY,
-          CRIMSON,
+          pal.subtitleColor,
           "left"
         );
         heroCurY += Math.round((isSquare ? 32 : 38) * U);
@@ -2656,15 +2935,14 @@
           Math.round((isSquare ? 17 : 19) * U),
           16 * U,
           6 * U,
-          CREAM_PILL,
-          INK,
-          null,
+          pal.pillBg,
+          pal.pillText,
+          pal.isDark ? "rgba(255,255,255,0.16)" : null,
           600,
           8 * U
         );
       }
     } else {
-      // Multi-position editorial hero
       const mainHead = (state.content.headline || "เปิดรับสมัครงาน").trim();
       const headSize = Math.round((isSquare ? 52 : 62) * U);
       drawFittedSingleLine(
@@ -2677,7 +2955,7 @@
         Math.round(34 * U),
         800,
         FONT_DISPLAY,
-        NAVY,
+        pal.titleColor,
         "left"
       );
       heroCurY += headSize + 8 * U;
@@ -2693,7 +2971,7 @@
           Math.round(15 * U),
           600,
           FONT_BODY,
-          CRIMSON,
+          pal.subtitleColor,
           "left"
         );
         heroCurY += 34 * U;
@@ -2708,105 +2986,87 @@
           Math.round(18 * U),
           16 * U,
           6 * U,
-          CREAM_PILL,
-          INK,
-          null,
+          pal.pillBg,
+          pal.pillText,
+          pal.isDark ? "rgba(255,255,255,0.16)" : null,
           600,
           8 * U
         );
       }
     }
 
-    // 4. Footer Coordinates (anchored at bottom)
+    // 4. Footer Coordinates & Architectural Outer Frame
     const footerY = H - footerH;
-    const footerOverlapTop = Math.round(28 * U); // Space reserved above footer for overlapping "สมัครเลย" pill & QR card
+    drawPosterArchitecturalFrame(ctx, W, H, footerY, U, pal);
 
-    // 5. Benefits Section Coordinates (anchored above footer + overlap clearance)
-    const sectionGap = Math.round((isSquare ? 16 : 20) * U);
+    const footerOverlapTop = Math.round(28 * U);
     let bodyBottom = footerY - footerOverlapTop - Math.round(12 * U);
 
+    // 5. Benefits Section
     if (showBenefits) {
       const benefitsCardY = bodyBottom - benefitsCardH;
-      drawAgencyBenefitsCard(
-        ctx,
-        padX,
-        benefitsCardY,
-        contentW,
-        benefitsCardH,
-        U,
-        benefitsList,
-        benefitsCols,
-        NAVY,
-        CRIMSON,
-        INK
-      );
+      drawAgencyBenefitsCard(ctx, padX, benefitsCardY, contentW, benefitsCardH, U, benefitsList, benefitsCols, pal);
       bodyBottom = benefitsCardY - benefitsTabH - Math.round(14 * U);
     }
 
-    // 6. Draw Body (Single-Job Agency Reference Layout OR Multi-Job Agency Cards)
+    // 6. Body (Single-Job 4-Col + 2-Col Detail Cards OR Multi-Job Dimensional Grid)
     const bodyTop = headerH - Math.round(4 * U);
     const bodyH = Math.max(220 * U, bodyBottom - bodyTop);
 
     if (isSingleView && singleJob) {
-      drawAgencySingleBody(ctx, padX, bodyTop, contentW, bodyH, U, singleJob, NAVY, CRIMSON, INK, MUTED, isSquare);
+      drawAgencySingleBody(ctx, padX, bodyTop, contentW, bodyH, U, singleJob, pal, isSquare);
     } else {
-      const agencyTokens = {
+      const multiTokens = {
         id: "zaab-agency",
-        bg: IVORY,
-        cardBg: "#FFFFFF",
-        cardBorder: "#E5DFD5",
-        cardShadow: "rgba(16, 63, 107, 0.1)",
-        cardBar: NAVY,
-        titleText: NAVY,
-        metaText: MUTED,
-        salaryBg: CRIMSON,
+        bg: pal.bgMid,
+        cardBg: pal.cardBg,
+        cardBorder: pal.cardBorder,
+        cardShadow: pal.cardShadow,
+        cardBar: pal.leftCardHeadA,
+        titleText: pal.isDark ? "#FFFFFF" : pal.titleColor,
+        metaText: pal.muted,
+        salaryBg: pal.salGradA,
         salaryText: "#FFFFFF",
-        urgentBg: CRIMSON,
+        urgentBg: "#C41E24",
         urgentText: "#FFFFFF",
-        typeBg: CREAM_PILL,
-        typeText: INK,
-        primary: CRIMSON,
-        pair: NAVY,
+        typeBg: pal.pillBg,
+        typeText: pal.pillText,
+        primary: pal.primary,
+        pair: pal.secondary,
       };
-      drawMultiJobBoard(ctx, padX, bodyTop + 10 * U, contentW, bodyH - 10 * U, U, activeJobs, agencyTokens, fmt.id);
+      drawMultiJobBoard(ctx, padX, bodyTop + 10 * U, contentW, bodyH - 10 * U, U, activeJobs, multiTokens, fmt.id);
     }
 
-    // 7. Draw Agency Footer (drawn last so "สมัครเลย" pill and QR card crisply overlap footer top edge!)
-    drawAgencyFooter(ctx, W, footerY, footerH, padX, contentW, U, state, assets, NAVY, CRIMSON);
+    // 7. Signature Footer ("สมัครเลย →" + Overlapping Double-Rimmed QR Card)
+    drawAgencyFooter(ctx, W, footerY, footerH, padX, contentW, U, state, assets, pal);
   }
 
   /* ---------- Agency Single-Job Body: 4-Col Info Bar + 2-Col Duties / Qualifications ---------- */
-  function drawAgencySingleBody(ctx, x, y, w, h, U, job, NAVY, CRIMSON, INK, MUTED, isSquare) {
-    // A. 4-Column Quick Info Bar (White card + Crimson right Salary block)
+  function drawAgencySingleBody(ctx, x, y, w, h, U, job, pal, isSquare) {
     const barH = Math.round((isSquare ? 104 : 118) * U);
     const barR = Math.round(16 * U);
 
-    ctx.save();
-    ctx.shadowColor = "rgba(16, 63, 107, 0.12)";
-    ctx.shadowBlur = 18 * U;
-    ctx.shadowOffsetY = 5 * U;
-    fillRoundRect(ctx, x, y, w, barH, barR, "#FFFFFF");
-    ctx.restore();
+    drawDimensionalCardFrame(ctx, x, y, w, barH, barR, pal, U);
 
-    const salColW = Math.round(w * 0.265);
+    const salColW = Math.round(w * 0.27);
     const whiteColW = Math.floor((w - salColW) / 3);
 
-    // Crimson Right Block with rich gradient + warm gold shimmer top edge
+    // Right Highlight Salary Block with Rich Palette Gradient + Top Shimmer
     const salGrad = ctx.createLinearGradient(x + w - salColW, y, x + w, y + barH);
-    salGrad.addColorStop(0, "#D9262E");
-    salGrad.addColorStop(1, "#9B1319");
+    salGrad.addColorStop(0, pal.salGradA);
+    salGrad.addColorStop(1, pal.salGradB);
     fillRoundRect(ctx, x + w - salColW, y, salColW, barH, { tl: 0, tr: barR, br: barR, bl: 0 }, salGrad);
-    fillRoundRect(ctx, x + w - salColW, y, salColW, 4 * U, { tl: 0, tr: barR, br: 0, bl: 0 }, "#FBBF24");
+    fillRoundRect(ctx, x + w - salColW, y, salColW, 4 * U, { tl: 0, tr: barR, br: 0, bl: 0 }, pal.salTopTrim);
 
-    // Vertical hairline dividers between the 3 white columns
+    // Vertical hairline dividers
     ctx.save();
-    ctx.strokeStyle = "#E5E7EB";
+    ctx.strokeStyle = pal.isDark ? "rgba(255,255,255,0.12)" : "#E5E7EB";
     ctx.lineWidth = 1.5 * U;
     [1, 2].forEach((c) => {
       const lx = x + whiteColW * c;
       ctx.beginPath();
-      ctx.moveTo(lx, y + 16 * U);
-      ctx.lineTo(lx, y + barH - 16 * U);
+      ctx.moveTo(lx, y + 18 * U);
+      ctx.lineTo(lx, y + barH - 18 * U);
       ctx.stroke();
     });
     ctx.restore();
@@ -2818,19 +3078,18 @@
 
     const drawInfoCol = (colIdx, iconFn, text) => {
       const cx = x + whiteColW * colIdx + whiteColW / 2;
-      // Soft tinted circular badge behind icon for agency polish
       ctx.save();
-      ctx.fillStyle = rgba(NAVY, 0.09);
+      ctx.fillStyle = pal.infoIconBg;
       ctx.beginPath();
       ctx.arc(cx, iconY, badgeR, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-      iconFn(ctx, cx, iconY, iconS, NAVY);
+      iconFn(ctx, cx, iconY, iconS, pal.infoIconColor);
 
       ctx.save();
       ctx.font = `600 ${colFont}px ${FONT_BODY}`;
       const lines = wrapText(ctx, text, whiteColW - 22 * U, 2);
-      ctx.fillStyle = INK;
+      ctx.fillStyle = pal.ink;
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       const lineH = colFont * 1.26;
@@ -2845,7 +3104,7 @@
     drawInfoCol(1, drawCalendarIcon, (job.schedule || "ทำงาน 6 วัน หยุด 1 วัน").trim());
     drawInfoCol(2, drawBriefcaseIcon, (job.type || "พนักงานประจำ").trim());
 
-    // Col 4: Crimson Salary Callout with luminous circular coin badge
+    // Col 4: Highlight Salary Callout
     const salCx = x + w - salColW / 2;
     ctx.save();
     ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
@@ -2876,7 +3135,7 @@
       "center"
     );
 
-    // B. 2-Column Split Detail Cards ("หน้าที่หลัก" Navy Left | "คุณสมบัติ" Crimson Right)
+    // B. 2-Column Split Detail Cards ("หน้าที่หลัก" Left | "คุณสมบัติ" Right)
     const cardsGap = Math.round(20 * U);
     const cardsY = y + barH + Math.round((isSquare ? 16 : 22) * U);
     const cardsH = Math.max(180 * U, y + h - cardsY);
@@ -2909,27 +3168,23 @@
             "สามารถทำงานเป็นกะและวันหยุดเสาร์-อาทิตย์ได้",
           ];
 
-    drawAgencyDetailCard(ctx, x, cardsY, halfW, cardsH, U, "หน้าที่หลัก", leftBullets, NAVY, INK, isSquare);
-    drawAgencyDetailCard(ctx, x + halfW + cardsGap, cardsY, halfW, cardsH, U, "คุณสมบัติ", rightBullets, CRIMSON, INK, isSquare);
+    drawAgencyDetailCard(ctx, x, cardsY, halfW, cardsH, U, "หน้าที่หลัก", leftBullets, pal.leftCardHeadA, pal.leftCardHeadB, pal, isSquare);
+    drawAgencyDetailCard(ctx, x + halfW + cardsGap, cardsY, halfW, cardsH, U, "คุณสมบัติ", rightBullets, pal.rightCardHeadA, pal.rightCardHeadB, pal, isSquare);
   }
 
-  function drawAgencyDetailCard(ctx, x, y, w, h, U, heading, bullets, headerColor, inkColor, isSquare) {
+  function drawAgencyDetailCard(ctx, x, y, w, h, U, heading, bullets, headA, headB, pal, isSquare) {
     const r = Math.round(16 * U);
     const headH = Math.round((isSquare ? 46 : 52) * U);
 
-    ctx.save();
-    ctx.shadowColor = "rgba(16, 63, 107, 0.13)";
-    ctx.shadowBlur = 20 * U;
-    ctx.shadowOffsetY = 6 * U;
-    fillRoundRect(ctx, x, y, w, h, r, "#FFFFFF");
-    ctx.restore();
-    strokeRoundRect(ctx, x, y, w, h, r, "rgba(16, 63, 107, 0.08)", 1.2 * U);
+    drawDimensionalCardFrame(ctx, x, y, w, h, r, pal, U);
 
-    // Rich gradient colored top header bar
+    // Rich gradient top header bar + subtle bottom gold/accent hairline
     const headGrad = ctx.createLinearGradient(x, y, x + w, y + headH);
-    headGrad.addColorStop(0, mixColor(headerColor, "#FFFFFF", 0.08));
-    headGrad.addColorStop(1, mixColor(headerColor, "#000000", 0.2));
+    headGrad.addColorStop(0, headA);
+    headGrad.addColorStop(1, headB);
     fillRoundRect(ctx, x, y, w, headH, { tl: r, tr: r, br: 0, bl: 0 }, headGrad);
+    ctx.fillStyle = rgba(pal.gold, 0.55);
+    ctx.fillRect(x, y + headH - 2.5 * U, w, 2.5 * U);
 
     ctx.save();
     ctx.fillStyle = "#FFFFFF";
@@ -2939,31 +3194,33 @@
     ctx.fillText(heading, x + w / 2, y + headH / 2 + 1 * U);
     ctx.restore();
 
-    // Bullets inside card body
-    const padX = Math.round(20 * U);
-    const padY = Math.round(18 * U);
+    const padX = Math.round(22 * U);
+    const padY = Math.round(20 * U);
     const availH = h - headH - padY * 2;
-    const baseFont = Math.round((availH < 170 * U ? 16 : availH > 320 * U ? 21 : 19) * U);
-    const lineH = Math.round(baseFont * 1.38);
-    const bulletGap = Math.round((availH > 300 * U ? 14 : 10) * U);
-    const textW = w - padX * 2 - 28 * U;
+    const spacious = availH > 340 * U && bullets.length <= 4;
+    const baseFont = Math.round((availH < 170 * U ? 16 : spacious ? 22 : availH > 300 * U ? 20 : 19) * U);
+    const lineH = Math.round(baseFont * 1.42);
+    const bulletGap = Math.round((spacious ? 20 : availH > 300 * U ? 14 : 10) * U);
+    const textW = w - padX * 2 - 30 * U;
     const maxBottom = y + h - padY;
 
     let curY = y + headH + padY;
 
     ctx.save();
     ctx.font = `500 ${baseFont}px ${FONT_BODY}`;
-    ctx.fillStyle = inkColor;
+    ctx.fillStyle = pal.ink;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
 
     for (let i = 0; i < bullets.length; i++) {
       if (curY + lineH > maxBottom) break;
-      const lines = wrapText(ctx, bullets[i], textW, 3);
-      drawCheckCircleIcon(ctx, x + padX + 9 * U, curY + baseFont * 0.56, 20 * U, headerColor, "#FFFFFF");
+      const lines = wrapText(ctx, bullets[i], textW, 4);
+      const checkBg = pal.isDark ? pal.gold : headA;
+      const checkFg = pal.isDark ? "#181A20" : "#FFFFFF";
+      drawCheckCircleIcon(ctx, x + padX + 9 * U, curY + baseFont * 0.56, 21 * U, checkBg, checkFg);
       lines.forEach((ln, lIdx) => {
         if (curY + lIdx * lineH + baseFont <= maxBottom) {
-          ctx.fillText(ln, x + padX + 26 * U, curY + lIdx * lineH);
+          ctx.fillText(ln, x + padX + 28 * U, curY + lIdx * lineH);
         }
       });
       curY += lines.length * lineH + bulletGap;
@@ -2972,24 +3229,17 @@
   }
 
   /* ---------- Agency Floating-Tab Benefits Card ---------- */
-  function drawAgencyBenefitsCard(ctx, x, y, w, h, U, benefits, cols, NAVY, CRIMSON, INK) {
+  function drawAgencyBenefitsCard(ctx, x, y, w, h, U, benefits, cols, pal) {
     const r = Math.round(16 * U);
-    // Floating Navy Pill Tab sitting cleanly above top-left of white card
     const tabH = Math.round(40 * U);
-    const tabW = Math.round(170 * U);
+    const tabW = Math.round(176 * U);
     const tabY = y - tabH + 8 * U;
 
-    ctx.save();
-    ctx.shadowColor = "rgba(16, 63, 107, 0.12)";
-    ctx.shadowBlur = 18 * U;
-    ctx.shadowOffsetY = 6 * U;
-    fillRoundRect(ctx, x, y, w, h, r, "#FFFFFF");
-    ctx.restore();
-    strokeRoundRect(ctx, x, y, w, h, r, "rgba(16, 63, 107, 0.08)", 1.2 * U);
+    drawDimensionalCardFrame(ctx, x, y, w, h, r, pal, U);
 
     const tabGrad = ctx.createLinearGradient(x, tabY, x + tabW, tabY + tabH);
-    tabGrad.addColorStop(0, "#155793");
-    tabGrad.addColorStop(1, NAVY);
+    tabGrad.addColorStop(0, pal.benefitTabA);
+    tabGrad.addColorStop(1, pal.benefitTabB);
     fillRoundRect(ctx, x, tabY, tabW, tabH, { tl: 14 * U, tr: 14 * U, br: 14 * U, bl: 0 }, tabGrad);
     ctx.save();
     ctx.fillStyle = "#FBBF24";
@@ -3019,14 +3269,13 @@
       const bx = x + padX + col * colW;
       const by = y + padY + row * rowH + rowH / 2;
 
-      // Soft blush circle badge behind each red benefit icon
       ctx.save();
-      ctx.fillStyle = "#FDECEC";
+      ctx.fillStyle = pal.benefitBadgeBg;
       ctx.beginPath();
       ctx.arc(bx + badgeD * 0.5, by, badgeD * 0.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-      drawBenefitIcon(ctx, i, bx + badgeD * 0.5, by, iconS, CRIMSON);
+      drawBenefitIcon(ctx, i, bx + badgeD * 0.5, by, iconS, pal.benefitIconColor);
 
       const textX = bx + badgeD + 9 * U;
       const textMaxW = Math.max(40 * U, colW - badgeD - 16 * U);
@@ -3035,7 +3284,7 @@
         ctx.save();
         ctx.font = `600 ${fontS}px ${FONT_BODY}`;
         const lines = wrapText(ctx, benefits[i], textMaxW, 2);
-        ctx.fillStyle = INK;
+        ctx.fillStyle = pal.ink;
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
         const lh = fontS * 1.24;
@@ -3055,51 +3304,51 @@
           Math.round(10 * U),
           600,
           FONT_BODY,
-          INK,
+          pal.ink,
           "left"
         );
       }
     }
   }
 
-  /* ---------- Agency Signature Footer ("สมัครเลย" Gradient CTA Pill + Overlapping QR Card) ---------- */
-  function drawAgencyFooter(ctx, W, y, h, padX, contentW, U, state, assets, NAVY, CRIMSON) {
+  /* ---------- Agency Signature Footer ("สมัครเลย →" Gradient CTA Pill + Overlapping QR Card) ---------- */
+  function drawAgencyFooter(ctx, W, y, h, padX, contentW, U, state, assets, pal) {
     ctx.save();
     const fGrad = ctx.createLinearGradient(0, y, W, y + h);
-    fGrad.addColorStop(0, "#144A7E");
-    fGrad.addColorStop(1, "#0B2B4B");
+    fGrad.addColorStop(0, pal.footerGradA);
+    fGrad.addColorStop(1, pal.footerGradB);
     ctx.fillStyle = fGrad;
     ctx.fillRect(0, y, W, h);
 
-    // Sleek crimson + gold top border trim across footer
-    ctx.fillStyle = CRIMSON;
+    // Top accent trim across footer
+    ctx.fillStyle = pal.trim1;
     ctx.fillRect(0, y, W * 0.72, 4 * U);
-    ctx.fillStyle = "#F59E0B";
+    ctx.fillStyle = pal.trim2;
     ctx.fillRect(W * 0.72, y, W * 0.28, 4 * U);
 
-    // Floating Gradient Crimson "สมัครเลย →" CTA pill with realistic shadow
+    // Floating Gradient "สมัครเลย →" CTA pill with realistic shadow
     const pillH = Math.round(48 * U);
     const pillW = Math.round(230 * U);
     const pillY = y - Math.round(pillH * 0.52);
     const ctaGrad = ctx.createLinearGradient(padX, pillY, padX + pillW, pillY + pillH);
-    ctaGrad.addColorStop(0, "#EF233C");
-    ctaGrad.addColorStop(1, "#A61118");
+    ctaGrad.addColorStop(0, pal.ctaGradA);
+    ctaGrad.addColorStop(1, pal.ctaGradB);
 
     ctx.save();
-    ctx.shadowColor = "rgba(196, 30, 36, 0.42)";
+    ctx.shadowColor = "rgba(15, 23, 42, 0.34)";
     ctx.shadowBlur = 16 * U;
     ctx.shadowOffsetY = 5 * U;
     fillRoundRect(ctx, padX, pillY, pillW, pillH, pillH / 2, ctaGrad);
     ctx.restore();
-    strokeRoundRect(ctx, padX, pillY, pillW, pillH, pillH / 2, "rgba(253, 224, 71, 0.55)", 1.5 * U);
+    strokeRoundRect(ctx, padX, pillY, pillW, pillH, pillH / 2, pal.ctaBorder, 1.5 * U);
 
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = pal.ctaText;
     ctx.font = `700 ${Math.round(24 * U)}px ${FONT_DISPLAY}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("สมัครเลย  →", padX + pillW / 2 + 2 * U, pillY + pillH / 2 + 1 * U);
 
-    // Overlapping White QR Code Card on Right with elevated shadow & crisp double-ring Navy/Gold frame
+    // Overlapping White QR Code Card on Right with elevated shadow & crisp double-ring frame
     const qrRise = Math.round(28 * U);
     const qrCardSize = Math.min(Math.round(h + qrRise - 16 * U), Math.round(178 * U));
     const qrCardX = W - padX - qrCardSize;
@@ -3111,20 +3360,20 @@
     ctx.shadowOffsetY = 6 * U;
     fillRoundRect(ctx, qrCardX, qrCardY, qrCardSize, qrCardSize, 14 * U, "#FFFFFF");
     ctx.restore();
-    strokeRoundRect(ctx, qrCardX, qrCardY, qrCardSize, qrCardSize, 14 * U, NAVY, 3 * U);
-    strokeRoundRect(ctx, qrCardX + 3.5 * U, qrCardY + 3.5 * U, qrCardSize - 7 * U, qrCardSize - 7 * U, 11 * U, "rgba(245, 158, 11, 0.45)", 1.2 * U);
+    strokeRoundRect(ctx, qrCardX, qrCardY, qrCardSize, qrCardSize, 14 * U, pal.qrBorder, 3 * U);
+    strokeRoundRect(ctx, qrCardX + 3.5 * U, qrCardY + 3.5 * U, qrCardSize - 7 * U, qrCardSize - 7 * U, 11 * U, pal.qrInnerRim, 1.3 * U);
 
-    const qrPad = Math.round(10 * U);
+    const qrPad = Math.round(11 * U);
     if (assets.qrImg) {
       drawImageContain(ctx, assets.qrImg, qrCardX + qrPad, qrCardY + qrPad, qrCardSize - qrPad * 2, qrCardSize - qrPad * 2);
     } else {
-      drawPlaceholderQr(ctx, qrCardX + qrPad, qrCardY + qrPad, qrCardSize - qrPad * 2, NAVY);
+      drawPlaceholderQr(ctx, qrCardX + qrPad, qrCardY + qrPad, qrCardSize - qrPad * 2, pal.qrBorder);
     }
 
-    // Contact Details on Left inside Navy bar
+    // Contact Details on Left inside footer
     const leftMaxW = qrCardX - padX - 24 * U;
     const subY = y + Math.round(38 * U);
-    ctx.fillStyle = BRAND.blue100;
+    ctx.fillStyle = pal.footerSub;
     ctx.font = `500 ${Math.round(17 * U)}px ${FONT_BODY}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
@@ -3141,11 +3390,11 @@
 
     if (phone) {
       const cR = Math.round(18 * U);
-      ctx.fillStyle = "#FFFFFF";
+      ctx.fillStyle = pal.footerLight ? pal.secondary : "#FFFFFF";
       ctx.beginPath();
       ctx.arc(cx + cR, rowY, cR, 0, Math.PI * 2);
       ctx.fill();
-      drawPhoneIcon(ctx, cx + cR, rowY, Math.round(21 * U), NAVY);
+      drawPhoneIcon(ctx, cx + cR, rowY, Math.round(21 * U), pal.footerLight ? "#FFFFFF" : pal.secondary);
       cx += cR * 2 + 10 * U;
 
       const maxPW = lineId ? leftMaxW * 0.5 : leftMaxW - cR * 2 - 12 * U;
@@ -3159,7 +3408,7 @@
         Math.round(16 * U),
         700,
         FONT_BODY,
-        "#FFFFFF",
+        pal.footerText,
         "left"
       );
       ctx.font = `700 ${used}px ${FONT_BODY}`;
@@ -3189,7 +3438,7 @@
         Math.round(15 * U),
         700,
         FONT_BODY,
-        "#FFFFFF",
+        pal.footerText,
         "left"
       );
     }
@@ -3198,7 +3447,7 @@
       const noteY = y + Math.round(h * 0.84);
       const isEmail = note.includes("@");
       if (isEmail) {
-        drawMailIcon(ctx, padX + 12 * U, noteY, 20 * U, BRAND.blue100);
+        drawMailIcon(ctx, padX + 12 * U, noteY, 20 * U, pal.footerSub);
         drawFittedSingleLine(
           ctx,
           note,
@@ -3209,7 +3458,7 @@
           Math.round(13 * U),
           500,
           FONT_BODY,
-          BRAND.blue100,
+          pal.footerSub,
           "left"
         );
       } else {
@@ -3223,7 +3472,7 @@
           Math.round(13 * U),
           500,
           FONT_BODY,
-          BRAND.blue100,
+          pal.footerSub,
           "left"
         );
       }
